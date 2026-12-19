@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knowledge Hub – สรุปวิชาหลัก 5 วิชา</title>
+<meta name="claude:search" content="เว็บสรุปเนื้อหาวิชาหลัก 5 วิชา ได้แก่ ภาษาไทย คณิตศาสตร์ วิทยาศาสตร์ ภาษาอังกฤษ และสังคมศึกษา จัดเป็นพีระมิดคว่ำ กดวิชาเพื่อเลื่อนดูหมวดย่อย แล้วเปิดอ่านสรุปแต่ละหัวข้อ หน้าตาคล้ายเว็บคลังความรู้หรือบทเรียนออนไลน์">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3fb;--card:#fff;--text:#14213d;--mute:#5b6b86;--line:#dbe4f3;--brand:#1553c7;--brand2:#0d2f78;
+--c0:linear-gradient(135deg,#d6336c,#f0627f);--c1:linear-gradient(135deg,#1553c7,#3b8cf0);--c2:linear-gradient(135deg,#0f9d78,#2cc6a0);--c3:linear-gradient(135deg,#7048e8,#9775fa);--c4:linear-gradient(135deg,#d9730d,#f59f3a);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1424;--card:#16213a;--text:#e8eefc;--mute:#9fb0cf;--line:#26345a;--brand:#6ea3ff;--brand2:#9dbfff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1424;--card:#16213a;--text:#e8eefc;--mute:#9fb0cf;--line:#26345a;--brand:#6ea3ff;--brand2:#9dbfff}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Prompt",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;color:var(--text);text-decoration:none}
+.logo small{display:block;font-weight:400;font-size:11px;color:var(--mute);line-height:1}
+nav{display:flex;gap:18px;margin-left:auto}
+nav a{color:var(--text);text-decoration:none;font-size:14px;padding:4px 0;border-bottom:2px solid transparent}
+nav a:hover{border-color:var(--brand)}
+.sw{position:relative}
+.sw input{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:8px 16px;font:inherit;font-size:14px;width:200px}
+#res{position:absolute;right:0;top:110%;width:280px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0003;display:none;overflow:hidden}
+#res a{display:block;padding:8px 14px;color:var(--text);text-decoration:none;font-size:14px}#res a:hover{background:var(--bg)}
+.btn{background:var(--brand2);color:#fff;border:0;border-radius:99px;padding:8px 18px;font:inherit;font-size:14px;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0c1424}}
+.hero{position:relative;padding:56px 24px;background:linear-gradient(120deg,#0d2f78,#1553c7 55%,#f59f3a);color:#fff;overflow:hidden}
+.hero h1{font-size:clamp(26px,5vw,44px);margin:0 0 8px;max-width:640px;line-height:1.25}
+.hero p{margin:0;font-size:17px;opacity:.9}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+.sec{font-weight:600;font-size:15px;color:var(--mute);text-align:center;margin:8px 0 16px}
+.row{display:flex;gap:14px;justify-content:center}
+.row.r1 .sub{flex:1 1 0}
+.row.r2{width:66.66%;margin:0 auto}.row.r2 .sub{flex:1 1 0}
+.sub{min-width:0}
+.card{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:20px 16px;color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 18px #0002;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card .ic{font-size:34px}.card b{font-size:20px;display:block;line-height:1.2}.card span.d{font-size:13px;opacity:.9}
+.card .ar{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#fff;color:#14213d;display:grid;place-items:center;transition:transform .3s;flex:none}
+.card[aria-expanded=true] .ar{transform:rotate(180deg)}
+.panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.panel.open{grid-template-rows:1fr}
+.panel>div{overflow:hidden}
+.pin{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0 4px;padding:16px}
+.pin h3{margin:0 0 10px;font-size:16px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text);text-decoration:none;border:1px solid var(--line);margin-bottom:8px;background:var(--bg)}
+.item:hover{border-color:var(--brand)}.item small{color:var(--mute);display:block;font-size:12.5px}.item i{margin-left:auto;color:var(--brand);font-style:normal}
+.pwide{grid-column:1/-1}
+.spacer{height:14px}
+.arrow{text-align:center;color:var(--mute);font-size:13px;margin:4px 0}
+#page{display:none;max-width:800px;margin:0 auto;padding:20px 16px 56px}
+.bc{font-size:13px;color:var(--mute)}.bc a{color:var(--brand);text-decoration:none}
+.ph{border-radius:16px;color:#fff;padding:28px 22px;margin:12px 0 18px}
+.ph h2{margin:0;font-size:clamp(22px,4vw,32px)}.ph p{margin:4px 0 0;opacity:.9}
+.art{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.art ul{padding:0;list-style:none}.art li{padding:6px 0 6px 28px;position:relative}.art li:before{content:"✔";position:absolute;left:0;color:var(--brand)}
+.nav2{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.nav2 a{padding:8px 14px;border:1px solid var(--line);border-radius:99px;color:var(--text);text-decoration:none;font-size:14px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
+@media(max-width:700px){.row{flex-direction:column}.row.r2{width:100%}nav{display:none}.sw input{width:140px}}
+</style>
+</head>
+<body>
+<header>
+ <a class="logo" href="#home">📘<div>Knowledge Hub<small>เรียนรู้ • ค้นหา • พัฒนาตัวเอง</small></div></a>
+ <nav><a href="#home">หน้าแรก</a><a href="#about">เกี่ยวกับเรา</a><a href="#about">ติดต่อเรา</a></nav>
+ <div class="sw"><input id="q" placeholder="ค้นหาข้อมูล…" autocomplete="off"><div id="res"></div></div>
+ <button class="btn" onclick="this.textContent='ยังไม่เปิดให้ใช้งาน'">👤 เข้าสู่ระบบ</button>
+</header>
+
+<main id="home">
+ <section class="hero"><h1>แหล่งความรู้ที่พร้อมให้คุณเรียนรู้ ในทุกเรื่องที่สนใจ</h1><p>สรุปวิชาหลัก 5 วิชา เลือกวิชาด้านล่างเพื่อดูหมวดย่อยได้ทันที</p></section>
+ <div class="wrap">
+  <div class="sec">▼ เลือกวิชาที่ต้องการ ▼</div>
+  <div class="row r1" id="r1"></div>
+  <div class="panel" id="p1"><div></div></div>
+  <div class="arrow">▼</div>
+  <div class="row r2" id="r2"></div>
+  <div class="panel" id="p2"><div></div></div>
+ </div>
+</main>
+
+<section id="page"></section>
+<footer>© Knowledge Hub – เว็บตัวอย่างสรุปเนื้อหาวิชาหลัก</footer>
+
+<script>
+const S=[
+{id:"thai",n:"ภาษาไทย",ic:"📖",d:"หลักภาษา การอ่าน วรรณคดี",t:[
+ ["หลักภาษาไทย","พื้นฐานการใช้ภาษาให้ถูกต้อง","ภาษาไทยมีพยัญชนะ 44 รูป สระ 21 รูป วรรณยุกต์ 4 รูป 5 เสียง การเข้าใจโครงสร้างประโยคและชนิดของคำช่วยให้สื่อสารได้ชัดเจน",["คำมี 7 ชนิด เช่น นาม สรรพนาม กริยา วิเศษณ์","ประโยคมี 3 แบบ คือ ความเดียว ความรวม ความซ้อน","คำราชาศัพท์ใช้กับพระมหากษัตริย์และพระบรมวงศานุวงศ์"]],
+ ["การอ่านและการเขียน","จับใจความ สรุป เรียบเรียง","การอ่านที่ดีต้องแยกใจความสำคัญออกจากรายละเอียด และการเขียนต้องมีเรื่องที่ชัดเจน ลำดับเป็นขั้นตอน",["อ่านจับใจความ: หาประเด็นหลักและประเด็นรอง","เขียนย่อหน้า: ใจความสำคัญ + ประโยคขยาย","เขียนรายงาน จดหมาย และเรียงความ"]],
+ ["วรรณคดีและวรรณกรรม","คุณค่าของงานประพันธ์ไทย","วรรณคดีสะท้อนวัฒนธรรมและความคิดของคนในแต่ละยุค ควรศึกษาเนื้อเรื่อง คุณค่า และฉันทลักษณ์ควบคู่กัน",["ฉันทลักษณ์: กลอน กาพย์ โคลง ฉันท์ ร่าย","เรื่องสำคัญ: พระอภัยมณี รามเกียรติ์ ขุนช้างขุนแผน","วิเคราะห์คุณค่าด้านสังคม วัฒนธรรม และสำนวนภาษา"]]]},
+{id:"math",n:"คณิตศาสตร์",ic:"➗",d:"จำนวน เรขาคณิต สถิติ",t:[
+ ["จำนวนและพีชคณิต","ตัวเลข สมการ และฟังก์ชัน","เริ่มจากจำนวนเต็ม เศษส่วน ทศนิยม ไปสู่การแก้สมการและฟังก์ชัน ซึ่งเป็นพื้นฐานของคณิตศาสตร์ระดับสูง",["สมการเชิงเส้น: ax + b = c","เลขยกกำลังและราก","ฟังก์ชัน กราฟ และลำดับอนุกรม"]],
+ ["เรขาคณิต","รูปร่าง พื้นที่ ปริมาตร","ศึกษาสมบัติของรูปทรงและความสัมพันธ์ระหว่างมุม ด้าน พื้นที่ และปริมาตร",["ทฤษฎีบทพีทาโกรัส: a² + b² = c²","พื้นที่วงกลม = πr²","ความเท่ากันทุกประการและความคล้าย"]],
+ ["สถิติและความน่าจะเป็น","อ่านข้อมูลและประเมินโอกาส","สถิติช่วยสรุปข้อมูลด้วยค่ากลางและการกระจาย ส่วนความน่าจะเป็นบอกโอกาสที่เหตุการณ์จะเกิดขึ้น",["ค่าเฉลี่ย มัธยฐาน ฐานนิยม","ความน่าจะเป็น = จำนวนที่สนใจ ÷ จำนวนทั้งหมด","การเรียงสับเปลี่ยนและการจัดหมู่"]]]},
+{id:"sci",n:"วิทยาศาสตร์",ic:"🔬",d:"ฟิสิกส์ เคมี ชีววิทยา",t:[
+ ["ฟิสิกส์","แรง พลังงาน และการเคลื่อนที่","ฟิสิกส์อธิบายปรากฏการณ์ธรรมชาติด้วยกฎและสมการที่ตรวจสอบได้",["กฎของนิวตัน: F = ma","พลังงานไม่สูญหาย เพียงเปลี่ยนรูป","คลื่น แสง เสียง และไฟฟ้า"]],
+ ["เคมี","สสาร ธาตุ และปฏิกิริยา","เคมีศึกษาองค์ประกอบและการเปลี่ยนแปลงของสสารตั้งแต่อะตอมจนถึงสารประกอบ",["ตารางธาตุจัดตามเลขอะตอม","พันธะไอออนิกและโคเวเลนต์","กรด เบส และค่า pH"]],
+ ["ชีววิทยา","สิ่งมีชีวิตและระบบนิเวศ","ชีววิทยาอธิบายโครงสร้างและหน้าที่ของสิ่งมีชีวิต ตั้งแต่เซลล์จนถึงระบบนิเวศ",["เซลล์เป็นหน่วยพื้นฐานของสิ่งมีชีวิต","พันธุกรรมและ DNA","ห่วงโซ่อาหารและการสังเคราะห์ด้วยแสง"]]]},
+{id:"eng",n:"ภาษาอังกฤษ",ic:"🔤",d:"Grammar, Vocabulary, Reading",t:[
+ ["Grammar","ไวยากรณ์ที่ใช้บ่อย","การใช้ tense ให้ถูกต้องคือหัวใจของประโยคภาษาอังกฤษ ควรเข้าใจโครงสร้างและเวลาที่ใช้",["Present Simple: I study every day.","Past Simple: I studied yesterday.","Present Perfect: I have studied for 2 hours."]],
+ ["Vocabulary","คำศัพท์และสำนวน","จำศัพท์ให้ได้ผลต้องเรียนเป็นกลุ่มและใช้ในประโยคจริง ไม่ท่องคำเดี่ยว ๆ",["Prefix และ suffix เช่น un-, re-, -tion","Phrasal verbs เช่น give up, look for","Collocations เช่น make a decision"]],
+ ["Reading & Writing","อ่านจับใจความและเขียน","ฝึกหา main idea และ supporting details จากบทความ แล้วเขียนตอบเป็นย่อหน้าที่มีโครงสร้างชัดเจน",["Topic sentence + supporting sentences","Linking words: however, therefore, because","Email และ paragraph writing"]]]},
+{id:"soc",n:"สังคมศึกษา",ic:"🌏",d:"ประวัติศาสตร์ ภูมิศาสตร์ พลเมือง",t:[
+ ["ประวัติศาสตร์","อดีตที่อธิบายปัจจุบัน","เรียนรู้เหตุการณ์สำคัญและหลักฐานทางประวัติศาสตร์ เพื่อเข้าใจการเปลี่ยนแปลงของสังคม",["สุโขทัย อยุธยา ธนบุรี รัตนโกสินทร์","หลักฐานชั้นต้นและชั้นรอง","ประวัติศาสตร์สากลที่ส่งผลต่อไทย"]],
+ ["ภูมิศาสตร์","โลก แผนที่ และสิ่งแวดล้อม","ภูมิศาสตร์เชื่อมโยงที่ตั้ง ลักษณะทางกายภาพ กับวิถีชีวิตของมนุษย์",["พิกัดละติจูดและลองจิจูด","ภูมิภาคของไทย 6 ภาค","การเปลี่ยนแปลงสภาพภูมิอากาศ"]],
+ ["หน้าที่พลเมืองและเศรษฐศาสตร์","สิทธิ หน้าที่ และการเงิน","พลเมืองที่ดีต้องรู้สิทธิหน้าที่ และเข้าใจพื้นฐานของเศรษฐกิจในชีวิตประจำวัน",["รัฐธรรมนูญและการปกครองระบอบประชาธิปไตย","อุปสงค์ อุปทาน และราคา","การออม การลงทุน และเศรษฐกิจพอเพียง"]]]}
+];
+const $=s=>document.querySelector(s);
+const open={1:null,2:null};
+function card(s,i,r){return `<div class="sub"><button class="card" style="background:var(--c${i})" aria-expanded="false" data-i="${i}" data-r="${r}"><span class="ic">${s.ic}</span><span><b>${s.n}</b><span class="d">${s.d}</span></span><span class="ar">⌄</span></button></div>`}
+$("#r1").innerHTML=S.slice(0,3).map((s,i)=>card(s,i,1)).join("");
+$("#r2").innerHTML=S.slice(3).map((s,i)=>card(s,i+3,2)).join("");
+document.addEventListener("click",e=>{
+ const b=e.target.closest(".card");if(!b)return;
+ const i=+b.dataset.i,r=+b.dataset.r,p=$("#p"+r),was=open[r]===i;
+ document.querySelectorAll(`.card[data-r="${r}"]`).forEach(x=>x.setAttribute("aria-expanded","false"));
+ if(was){p.classList.remove("open");open[r]=null;return}
+ const s=S[i];
+ p.firstElementChild.innerHTML=`<div class="pin"><h3>${s.ic} หมวดหมู่ใน${s.n}</h3>`+s.t.map((t,j)=>`<a class="item" href="#${s.id}-${j}"><div><b>${t[0]}</b><small>${t[1]}</small></div><i>›</i></a>`).join("")+`</div>`;
+ b.setAttribute("aria-expanded","true");p.classList.add("open");open[r]=i;
+});
+function route(){
+ const h=location.hash.slice(1),m=h.match(/^([a-z]+)-(\d)$/),pg=$("#page"),home=$("#home");
+ if(h==="about"){home.style.display="none";pg.style.display="block";pg.innerHTML=`<div class="bc"><a href="#home">หน้าแรก</a> › เกี่ยวกับเรา</div><div class="art" style="margin-top:14px"><h2>เกี่ยวกับ Knowledge Hub</h2><p>เว็บรวมสรุปเนื้อหาวิชาหลัก 5 วิชา เพื่อให้ทบทวนได้ง่ายและรวดเร็ว</p><p>ติดต่อ: hello@example.com (ตัวอย่าง)</p></div>`;scrollTo(0,0);return}
+ const s=m&&S.find(x=>x.id===m[1]),t=s&&s.t[+m[2]];
+ if(!t){home.style.display="block";pg.style.display="none";return}
+ const i=S.indexOf(s);home.style.display="none";pg.style.display="block";
+ pg.innerHTML=`<div class="bc"><a href="#home">หน้าแรก</a> › ${s.n} › ${t[0]}</div>
+ <div class="ph" style="background:var(--c${i})"><h2>${t[0]}</h2><p>${s.ic} ${s.n} – ${t[1]}</p></div>
+ <article class="art"><p>${t[2]}</p><h3>ประเด็นสำคัญ</h3><ul>${t[3].map(x=>`<li>${x}</li>`).join("")}</ul></article>
+ <div class="nav2"><a href="#home">← กลับหน้าแรก</a>${s.t.map((x,j)=>j==+m[2]?"":`<a href="#${s.id}-${j}">${x[0]}</a>`).join("")}</div>`;
+ scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+$("#q").addEventListener("input",e=>{
+ const v=e.target.value.trim(),r=$("#res");if(!v){r.style.display="none";return}
+ const out=[];S.forEach(s=>s.t.forEach((t,j)=>{if((t[0]+t[1]+t[2]+s.n+t[3].join()).toLowerCase().includes(v.toLowerCase()))out.push(`<a href="#${s.id}-${j}">${s.ic} ${s.n} › ${t[0]}</a>`)}));
+ r.innerHTML=out.join("")||`<a>ไม่พบข้อมูล</a>`;r.style.display="block";
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".sw"))$("#res").style.display="none";if(e.target.closest("#res a[href]")){$("#res").style.display="none";$("#q").value=""}});
+</script>
+</body>
+</html>
