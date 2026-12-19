@@ -33,10 +33,14 @@ nav a:hover{border-color:var(--brand)}
 .hero p{margin:0;font-size:17px;opacity:.9}
 .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
 .sec{font-weight:600;font-size:15px;color:var(--mute);text-align:center;margin:8px 0 16px}
-.row{display:flex;gap:14px;justify-content:center}
-.row.r1 .sub{flex:1 1 0}
-.row.r2{width:66.66%;margin:0 auto}.row.r2 .sub{flex:1 1 0}
-.sub{min-width:0}
+.row{display:flex;gap:14px;justify-content:center;position:relative;z-index:1}
+.row.r2{width:66.66%;margin:0 auto}.row.has{z-index:4}
+.sub{flex:1 1 0;min-width:0;position:relative}
+.sub.on:after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:var(--ac);z-index:6}
+.dr{position:absolute;left:0;right:0;top:calc(100% + 9px);background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:16px;box-shadow:0 16px 36px #0005;padding:14px;max-height:0;padding-top:0;padding-bottom:0;opacity:0;visibility:hidden;overflow:hidden;transform:scaleY(.5);transition:all .3s ease}
+.dr.open{max-height:68vh;padding:14px;opacity:1;visibility:visible;overflow:auto;transform:none}
+.row.r2 .dr{left:-25%;right:-25%}
+.gl{font-size:13px;font-weight:600;color:var(--brand);margin:12px 0 6px}
 .card{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:20px 16px;color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 18px #0002;transition:transform .15s}
 .card:hover{transform:translateY(-3px)}
 .card .ic{font-size:34px}.card b{font-size:20px;display:block;line-height:1.2}.card span.d{font-size:13px;opacity:.9}
@@ -60,7 +64,9 @@ nav a:hover{border-color:var(--brand)}
 .art ul{padding:0;list-style:none}.art li{padding:6px 0 6px 28px;position:relative}.art li:before{content:"✔";position:absolute;left:0;color:var(--brand)}
 .nav2{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.nav2 a{padding:8px 14px;border:1px solid var(--line);border-radius:99px;color:var(--text);text-decoration:none;font-size:14px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
-@media(max-width:700px){.row{flex-direction:column}.row.r2{width:100%}nav{display:none}.sw input{width:140px}}
+.fm{background:var(--bg);border-left:4px solid #8b5cf6;padding:8px 12px;border-radius:8px;margin:8px 0}.ex{border-left-color:#f5b82e}
+.art svg{display:block;width:100%;max-width:520px;margin:12px auto;background:var(--bg);border-radius:12px;color:var(--text)}.art svg text{fill:var(--text);font-size:12px}.art svg text.y{fill:#d99a00}
+@media(max-width:700px){.row{gap:8px}.row.r2{width:70%}.row.r2 .dr{left:-21.4%;right:-21.4%}.card{flex-direction:column;text-align:center;padding:14px 4px;gap:2px}.card b{font-size:14px}.card .d,.card .ar{display:none}.card .ic{font-size:28px}nav{display:none}.sw{flex:1}.sw input{width:100%}header{gap:8px;padding:8px 12px}.logo small{display:none}.btn{padding:8px 12px}.dr.open{padding:10px}.wrap{padding:16px 10px 60px}.hero{padding:36px 18px}}
 </style>
 </head>
 <body>
@@ -76,10 +82,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
  <div class="wrap">
   <div class="sec">▼ เลือกวิชาที่ต้องการ ▼</div>
   <div class="row r1" id="r1"></div>
-  <div class="panel" id="p1"><div></div></div>
   <div class="arrow">▼</div>
   <div class="row r2" id="r2"></div>
-  <div class="panel" id="p2"><div></div></div>
  </div>
 </main>
 
@@ -87,15 +91,40 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
 <footer>© Knowledge Hub – เว็บตัวอย่างสรุปเนื้อหาวิชาหลัก</footer>
 
 <script>
+const G0="โพยกันพลาด",G1="บทที่ 1 การวิเคราะห์และการนำเสนอข้อมูลเชิงปริมาณด้วยตารางความถี่",G2="บทที่ 2 ค่าวัดทางสถิติ";
+const M=(a,b,g,h)=>[a,b,b,[],h,g];
+const DOTS=[[2,1],[3,2],[4,3],[5,1],[6,2]].map(([v,c])=>Array.from({length:c},(_,k)=>`<circle cx="${60+(v-1)*60}" cy="${106-k*17}" r="8" fill="#8b5cf6"/>`).join("")).join("");
+
 const S=[
 {id:"thai",n:"ภาษาไทย",ic:"📖",d:"หลักภาษา การอ่าน วรรณคดี",t:[
  ["หลักภาษาไทย","พื้นฐานการใช้ภาษาให้ถูกต้อง","ภาษาไทยมีพยัญชนะ 44 รูป สระ 21 รูป วรรณยุกต์ 4 รูป 5 เสียง การเข้าใจโครงสร้างประโยคและชนิดของคำช่วยให้สื่อสารได้ชัดเจน",["คำมี 7 ชนิด เช่น นาม สรรพนาม กริยา วิเศษณ์","ประโยคมี 3 แบบ คือ ความเดียว ความรวม ความซ้อน","คำราชาศัพท์ใช้กับพระมหากษัตริย์และพระบรมวงศานุวงศ์"]],
  ["การอ่านและการเขียน","จับใจความ สรุป เรียบเรียง","การอ่านที่ดีต้องแยกใจความสำคัญออกจากรายละเอียด และการเขียนต้องมีเรื่องที่ชัดเจน ลำดับเป็นขั้นตอน",["อ่านจับใจความ: หาประเด็นหลักและประเด็นรอง","เขียนย่อหน้า: ใจความสำคัญ + ประโยคขยาย","เขียนรายงาน จดหมาย และเรียงความ"]],
  ["วรรณคดีและวรรณกรรม","คุณค่าของงานประพันธ์ไทย","วรรณคดีสะท้อนวัฒนธรรมและความคิดของคนในแต่ละยุค ควรศึกษาเนื้อเรื่อง คุณค่า และฉันทลักษณ์ควบคู่กัน",["ฉันทลักษณ์: กลอน กาพย์ โคลง ฉันท์ ร่าย","เรื่องสำคัญ: พระอภัยมณี รามเกียรติ์ ขุนช้างขุนแผน","วิเคราะห์คุณค่าด้านสังคม วัฒนธรรม และสำนวนภาษา"]]]},
-{id:"math",n:"คณิตศาสตร์",ic:"➗",d:"จำนวน เรขาคณิต สถิติ",t:[
- ["จำนวนและพีชคณิต","ตัวเลข สมการ และฟังก์ชัน","เริ่มจากจำนวนเต็ม เศษส่วน ทศนิยม ไปสู่การแก้สมการและฟังก์ชัน ซึ่งเป็นพื้นฐานของคณิตศาสตร์ระดับสูง",["สมการเชิงเส้น: ax + b = c","เลขยกกำลังและราก","ฟังก์ชัน กราฟ และลำดับอนุกรม"]],
- ["เรขาคณิต","รูปร่าง พื้นที่ ปริมาตร","ศึกษาสมบัติของรูปทรงและความสัมพันธ์ระหว่างมุม ด้าน พื้นที่ และปริมาตร",["ทฤษฎีบทพีทาโกรัส: a² + b² = c²","พื้นที่วงกลม = πr²","ความเท่ากันทุกประการและความคล้าย"]],
- ["สถิติและความน่าจะเป็น","อ่านข้อมูลและประเมินโอกาส","สถิติช่วยสรุปข้อมูลด้วยค่ากลางและการกระจาย ส่วนความน่าจะเป็นบอกโอกาสที่เหตุการณ์จะเกิดขึ้น",["ค่าเฉลี่ย มัธยฐาน ฐานนิยม","ความน่าจะเป็น = จำนวนที่สนใจ ÷ จำนวนทั้งหมด","การเรียงสับเปลี่ยนและการจัดหมู่"]]]},
+{id:"math",n:"คณิตศาสตร์",ic:"➗",d:"สถิติ: ค่ากลาง แผนภาพ",t:[
+M("ความหมายของตัวแปร","ตัวแปรคือ “ช่องเก็บค่า”",G0,`<h3>ความหมายของตัวแปรแบบเข้าใจง่าย</h3><p>ตัวแปรคือ “ช่องเก็บค่า” ที่เปลี่ยนไปตามข้อมูลแต่ละชิ้น เช่น คะแนนสอบของแต่ละคน (x<sub>i</sub>) หรือน้ำหนักความสำคัญของแต่ละวิชา (w) ตัวห้อยล่างอย่าง i แค่บอกลำดับที่ <b>ไม่ใช่เลขยกกำลัง</b></p><div class="fm ex">ตัวอย่าง: คะแนนสอบย่อย 5 ครั้ง ได้แก่ 14, 16, 18, 15, 19<br>จะได้ x<sub>1</sub> = 14, x<sub>2</sub> = 16, …, x<sub>5</sub> = 19</div>`),
+M("การ์ดโพยฉบับย่อ","สูตรเฉลี่ย มัธยฐาน ฐานนิยม ฮิสโทแกรม",G0,`<h3>การ์ดโพยฉบับย่อ (Quick Cheat Sheet)</h3>
+<div class="fm"><b>1. ค่าเฉลี่ยเลขคณิต (x̄)</b><br>Σ = บวกให้หมด | x<sub>i</sub> = ตัวข้อมูลจริง ๆ | n = จำนวนตัวทั้งหมด<br>สูตร: <b>ทุกตัวบวกกัน ÷ จำนวนตัวทั้งหมด (n)</b> (ห้ามเผลอหาร 2!)</div>
+<div class="fm"><b>2. ค่าเฉลี่ยถ่วงน้ำหนัก</b><br>ดูว่าโจทย์ถามหาอะไร ตัวนั้นคือ x ตัวที่เหลือคือ w (น้ำหนัก)<br>สูตร: <b>(ค่า × น้ำหนัก) บวกให้หมด ÷ น้ำหนักทุกอันบวกกัน</b></div>
+<div class="fm"><b>3. ค่าเฉลี่ยรวม</b><br>ใช้ตอนมีหลายกลุ่มแยกกัน (เช่น ห้อง A กับ ห้อง B)<br>สูตร: <b>(จำนวน × เฉลี่ย) ซ้ำไปจนหมดทุกกลุ่ม ÷ จำนวนทุกกลุ่มบวกกัน</b></div>
+<div class="fm ex"><b>4. กันพลาดสั้น ๆ</b><ul><li><b>มัธยฐาน (Med):</b> เรียงน้อยไปมาก → ใช้ (n+1) ÷ 2 หาตำแหน่ง → ถ้า n คู่ เอา 2 ตัวกลางบวกกันแล้วหาร 2</li><li><b>ฐานนิยม (Mode):</b> ตัวที่ซ้ำเยอะที่สุด (ถ้าซ้ำเท่ากันหมด หรือซ้ำเยอะสุดเท่ากันหลายตัว ตอบ “ไม่มี”)</li><li><b>ฮิสโทแกรม:</b> แท่งติดกัน / แกนตั้งคือความถี่ / ระวังโจทย์ถาม “มากกว่า…” ต้องบวกทุกแท่งที่เข้าเงื่อนไข</li></ul></div>`),
+M("1.1 ตารางความถี่แบบกลุ่ม","พิสัย อันตรภาคชั้น ความกว้างชั้น",G1,`<h3>1.1 การจัดแจงข้อมูลความถี่แบบกลุ่ม</h3><p>การจับข้อมูลดิบจำนวนมากมาแบ่งเป็นช่วง ๆ แล้วนับว่าแต่ละช่วงมีกี่ตัว เพื่อให้อ่านภาพรวมง่ายขึ้น</p><p><b>ขั้นตอน:</b> เรียงข้อมูล → หาพิสัย → กำหนดจำนวนชั้น → หาความกว้างชั้น → นับความถี่</p><div class="fm ex">ตัวอย่าง: คะแนนสอบของห้อง 12 คน: 52, 58, 61, 64, 67, 70, 72, 75, 79, 83, 88, 94</div><ul><li><b>พิสัย (Range):</b> ระยะห่างระหว่างค่ามากสุดกับค่าน้อยสุด<div class="fm">พิสัย = ค่าสูงสุด − ค่าต่ำสุด<br>ตัวอย่าง: 94 − 52 = 42</div></li><li><b>อันตรภาคชั้น (Class Interval):</b> แต่ละช่วงคะแนนที่แบ่งไว้ เช่น 50–59, 60–69 (มักแบ่งราว 5–15 ชั้น)</li><li><b>ความกว้างอันตรภาคชั้น (I):</b><div class="fm">I = พิสัย ÷ จำนวนชั้น (ถ้าหารไม่ลงตัวให้ปัดขึ้นเสมอ)<br>ตัวอย่าง: 42 ÷ 5 = 8.4 → ปัดขึ้นเป็น 9</div></li></ul>`),
+M("⭐ 1.2 ฮิสโทแกรม","แท่งติดกัน ขอบชั้น จุดกึ่งกลาง",G1,`<h3>⭐ 1.2 ฮิสโทแกรม (Histogram)</h3><p>แผนภูมิแท่งที่ “แท่งติดกัน” ใช้แสดงการกระจายของข้อมูลเชิงปริมาณต่อเนื่อง แกนนอนคือช่วงข้อมูล/ขอบชั้น แกนตั้งคือความถี่</p><div class="fm">(กรณีข้อมูลจำนวนเต็มติดกัน)<br>ขอบล่าง = ค่าต่ำสุดของชั้น − 0.5<br>ขอบบน = ค่าสูงสุดของชั้น + 0.5<br>จุดกึ่งกลางชั้น = (ขอบล่าง + ขอบบน) ÷ 2</div><div class="fm ex">ตัวอย่าง: ชั้น 60–69 → ขอบล่าง = 59.5, ขอบบน = 69.5, จุดกึ่งกลาง = 64.5</div>
+<svg viewBox="0 0 520 270" role="img" aria-label="ฮิสโทแกรมคะแนนสอบ"><g stroke="currentColor" fill="#8b5cf6" fill-opacity=".7"><rect x="60" y="160" width="84" height="50"/><rect x="144" y="135" width="84" height="75"/><rect x="228" y="110" width="84" height="100"/><rect x="312" y="160" width="84" height="50"/><rect x="396" y="185" width="84" height="25"/></g><path d="M60 30V210H490" stroke="currentColor" fill="none"/><g stroke="#e0a100" stroke-dasharray="4"><path d="M144 100V210M228 100V210M186 62V135"/><path d="M385 98L314 152" stroke-dasharray="0"/></g><circle cx="313" cy="151" r="3" fill="#e0a100"/>
+<g text-anchor="middle"><text x="102" y="241">50–59</text><text x="186" y="241">60–69</text><text x="270" y="241">70–79</text><text x="354" y="241">80–89</text><text x="438" y="241">90–99</text><text x="60" y="226">49.5</text><text x="144" y="226">59.5</text><text x="228" y="226">69.5</text><text x="312" y="226">79.5</text><text x="396" y="226">89.5</text><text x="480" y="226">99.5</text><text x="270" y="262">ช่วงคะแนน (ขอบชั้น)</text><text class="y" x="186" y="56">จุดกึ่งกลาง (64.5)</text><text class="y" x="425" y="90">แท่งต้องติดกัน</text></g><text class="y" x="140" y="96" text-anchor="end">ขอบล่าง (59.5)</text><text class="y" x="232" y="96">ขอบบน (69.5)</text><g text-anchor="end"><text x="52" y="214">0</text><text x="52" y="189">1</text><text x="52" y="164">2</text><text x="52" y="139">3</text><text x="52" y="114">4</text></g><text transform="rotate(-90 16 120)" x="16" y="120" text-anchor="middle">ความถี่</text></svg>`),
+M("1.3 แผนภาพจุด","1 จุด = ข้อมูล 1 ค่า",G1,`<h3>1.3 แผนภาพจุด (Dot Plot)</h3><p>แผนภาพที่ใช้จุด 1 จุดแทนข้อมูล 1 ค่า เหนือเส้นจำนวน วางซ้อนกันเมื่อค่าซ้ำ เหมาะกับข้อมูลชุดเล็กที่อยากเห็น “กระจุก” และ “ความซ้ำ” ทันที</p><p><b>วิธีทำ:</b> ลากเส้นจำนวน → ใส่จุดตามค่าจริงของแต่ละตัว → เรียงจุดในแนวตั้งให้ระยะเท่ากัน</p><div class="fm ex">ตัวอย่างข้อมูล: 2, 3, 3, 4, 4, 4, 5, 6, 6</div>
+<svg viewBox="0 0 480 170" role="img" aria-label="แผนภาพจุด"><circle cx="50" cy="30" r="8" fill="#8b5cf6"/><text x="66" y="34">1 จุด = ข้อมูล 1 ค่า</text><text x="450" y="34" text-anchor="end" class="y">ค่าซ้ำ → วางจุดซ้อนกัน</text>${DOTS}<path d="M30 122H450M60 122v6M120 122v6M180 122v6M240 122v6M300 122v6M360 122v6M420 122v6" stroke="currentColor"/><g text-anchor="middle"><text x="60" y="144">1</text><text x="120" y="144">2</text><text x="180" y="144">3</text><text x="240" y="144">4</text><text x="300" y="144">5</text><text x="360" y="144">6</text><text x="420" y="144">7</text></g></svg>`),
+M("1.4 แผนภาพต้น-ใบ","ลำต้น ใบ และแบบสองฝั่ง",G1,`<h3>1.4 แผนภาพต้น-ใบ (Stem-and-Leaf Plot)</h3><p>แยกเลขออกเป็น <b>ลำต้น (หลักสิบขึ้นไป)</b> กับ <b>ใบ (หลักสุดท้าย)</b> เพื่อเก็บข้อมูลดิบไว้ครบพร้อมดูการกระจาย</p><div class="fm ex"><b>แบบทางเดียว:</b> คะแนน 52, 58, 61, 64, 70, 75<br>5 | 2, 8<br>6 | 1, 4<br>7 | 0, 5</div><div class="fm ex"><b>แบบสองฝั่ง (เปรียบเทียบ 2 กลุ่ม):</b><br>ห้อง A (ซ้าย) | ลำต้น | ห้อง B (ขวา)<br>9, 5 | 6 | 1, 4, 8<br>4, 2 | 7 | 0, 3, 6</div>
+<svg viewBox="0 0 420 180" role="img" aria-label="แผนภาพต้น-ใบสองฝั่ง"><g text-anchor="middle"><text x="110" y="35">ห้อง A (ใบ)</text><text x="210" y="35">ลำต้น (หลักสิบ)</text><text x="320" y="35">ห้อง B (ใบ)</text><text x="210" y="82" font-size="16">6</text><text x="210" y="112">7</text><text class="y" x="210" y="160">อ่านจากลำต้นออกไปหาใบ เช่น 6|5 = 65</text></g><g text-anchor="end"><text x="165" y="82">9 5</text><text x="165" y="112">4 2</text></g><text x="255" y="82">1 4 8</text><text x="255" y="112">0 3 6</text><path d="M40 46H380M180 46V125M240 46V125" stroke="currentColor"/></svg>`),
+M("⭐ 1.5 แผนภาพกล่อง","Min Q1 Q2 Q3 Max IQR ขอบเขตค่าผิดปกติ",G1,`<h3>⭐ 1.5 แผนภาพกล่อง (Box Plot)</h3><p>แผนภาพสรุปการกระจายด้วยค่าสำคัญ 5 ค่า (<b>ค่าต่ำสุด Min, Q<sub>1</sub>, Q<sub>2</sub>, Q<sub>3</sub>, ค่าสูงสุด Max</b>) พร้อมตรวจจับค่าผิดปกติ</p><p><b>ควอไทล์ (Q<sub>1</sub>, Q<sub>2</sub>, Q<sub>3</sub>):</b> จุดแบ่งข้อมูลที่เรียงจากน้อยไปมากออกเป็น 4 ส่วนเท่า ๆ กัน</p><div class="fm">ตำแหน่ง: Q<sub>k</sub> = k(n + 1) ÷ 4 (เมื่อ k = 1, 2, 3 และ Q<sub>2</sub> คือมัธยฐาน)<br>IQR = Q<sub>3</sub> − Q<sub>1</sub><br>ขอบล่าง (Lower Fence) = Q<sub>1</sub> − 1.5(IQR)<br>ขอบบน (Upper Fence) = Q<sub>3</sub> + 1.5(IQR)</div><div class="fm ex">ตัวอย่าง: 2, 4, 5, 7, 8, 10, 12, 14, 25 (n = 9)<br>Q<sub>1</sub> (ตำแหน่ง 2.5) ≈ 4.5, Q<sub>2</sub> = 8, Q<sub>3</sub> (ตำแหน่ง 7.5) ≈ 13, IQR = 8.5<br>ขอบล่าง = 4.5 − 12.75 = −8.25, ขอบบน = 13 + 12.75 = 25.75<br>→ ไม่มีค่าหลุดกรอบ (หนวดลากถึง 2 กับ 25)</div>
+<svg viewBox="0 0 500 195" role="img" aria-label="แผนภาพกล่อง"><rect x="98" y="75" width="127" height="40" fill="#8b5cf6" fill-opacity=".4" stroke="currentColor"/><path d="M60 95H98M225 95H405M60 85V105M405 85V105" stroke="currentColor"/><path d="M150 75V115" stroke="#e0a100" stroke-width="3"/><path d="M98 72V64H225V72M161 64V58" stroke="#e0a100" fill="none"/><path d="M60 64V85M405 64V85M98 115V162M150 115V162M225 115V162" stroke="currentColor" stroke-dasharray="3" opacity=".6"/><path d="M30 140H480M30 140v5M105 140v5M180 140v5M255 140v5M330 140v5M405 140v5M480 140v5" stroke="currentColor"/>
+<g text-anchor="middle"><text class="y" x="161" y="50">ช่วงกล่อง (IQR = Q3 − Q1)</text><text x="60" y="42">ค่าต่ำสุด</text><text x="60" y="56">(2)</text><text x="405" y="42">ค่าสูงสุด</text><text x="405" y="56">(25)</text><text x="30" y="158">0</text><text x="105" y="158">5</text><text x="180" y="158">10</text><text x="255" y="158">15</text><text x="330" y="158">20</text><text x="405" y="158">25</text><text x="480" y="158">30</text><text x="98" y="174">Q1</text><text x="98" y="188">(4.5)</text><text x="150" y="174">Q2 มัธยฐาน</text><text x="150" y="188">(8)</text><text x="225" y="174">Q3</text><text x="225" y="188">(13)</text></g></svg>`),
+M("1.6 แผนภาพกระจาย","ความสัมพันธ์ของสองตัวแปร",G1,`<h3>1.6 แผนภาพกระจาย (Scatter Plot)</h3><p>กราฟจุดบนระนาบ (x, y) ใช้ดูความสัมพันธ์และแนวโน้มระหว่าง 2 ตัวแปร (เชิงบวก, เชิงลบ, หรือไม่สัมพันธ์กัน)</p><div class="fm"><b>เทียบกับแผนภาพจุด:</b> แผนภาพจุดใช้ 1 แกนดู “ความถี่ของตัวแปรเดียว” ส่วนแผนภาพกระจายใช้ 2 แกนดู “ความสัมพันธ์ของสองตัวแปร”</div><div class="fm ex">ตัวอย่าง: เวลาทบทวน (ชม.) กับคะแนนสอบ: (1, 60), (2, 68), (3, 75), (4, 84), (5, 91) → แนวโน้มพุ่งขึ้น (ความสัมพันธ์เชิงบวก)</div>
+<svg viewBox="0 0 420 285" role="img" aria-label="แผนภาพกระจาย"><path d="M60 40V230H400" stroke="currentColor" fill="none"/><path d="M90 207L360 69" stroke="#e0a100" stroke-dasharray="6" stroke-width="2"/><g fill="#8b5cf6"><circle cx="115" cy="194" r="6"/><circle cx="170" cy="165" r="6"/><circle cx="225" cy="140" r="6"/><circle cx="280" cy="108" r="6"/><circle cx="335" cy="82" r="6"/></g><g text-anchor="middle"><text x="115" y="246">1</text><text x="170" y="246">2</text><text x="225" y="246">3</text><text x="280" y="246">4</text><text x="335" y="246">5</text><text x="230" y="270">เวลาทบทวน (ชั่วโมง)</text><text class="y" x="140" y="62">ความสัมพันธ์เชิงบวก ↗</text></g><g text-anchor="end"><text x="52" y="198">60</text><text x="52" y="162">70</text><text x="52" y="126">80</text><text x="52" y="90">90</text></g><text transform="rotate(-90 16 135)" x="16" y="135" text-anchor="middle">คะแนนสอบ</text></svg>`),
+M("⭐ 2.1 ค่าเฉลี่ยเลขคณิต","สูตร μ และ x̄ สัญลักษณ์สำคัญ",G2,`<h3>⭐ 2.1 ค่าเฉลี่ยเลขคณิต (Arithmetic Mean)</h3><p>ผลรวมของข้อมูลทั้งหมดหารด้วยจำนวนข้อมูล</p><div class="fm">สูตรประชากร: μ = Σx<sub>i</sub> ÷ N (i = 1 ถึง N)<br>สูตรตัวอย่าง: x̄ = Σx<sub>i</sub> ÷ n (i = 1 ถึง n)</div><div class="fm ex">ตัวอย่าง: จำนวนรอบที่ซ้อม 4 วัน: 3, 5, 6, 6 → μ = (3+5+6+6) ÷ 4 = 5</div><h3>สัญลักษณ์สำคัญ</h3><ul><li>μ (มิว) = ค่าเฉลี่ยของประชากร</li><li>σ (ซิกมาตัวเล็ก) = ส่วนเบี่ยงเบนมาตรฐานของประชากร <i>(Σ ซิกมาตัวใหญ่ ใช้แทนผลรวม)</i></li><li>x̄ (เอ็กซ์บาร์) = ค่าเฉลี่ยของตัวอย่าง</li></ul>`),
+M("⭐ 2.2 ค่าเฉลี่ยถ่วงน้ำหนัก","แยก x กับ w ให้ถูก",G2,`<h3>⭐ 2.2 ค่าเฉลี่ยถ่วงน้ำหนัก (Weighted Mean)</h3><p>ค่าเฉลี่ยที่ให้ความสำคัญแต่ละรายการไม่เท่ากัน</p><div class="fm">x̄<sub>w</sub> = Σ(w<sub>i</sub>x<sub>i</sub>) ÷ Σw<sub>i</sub></div><p><b>วิธีดูว่าอันไหนเป็น w อันไหนเป็น x:</b> สิ่งที่โจทย์ถามหาหรืออยากเฉลี่ยคือ <b>x</b> ส่วนตัวคูณบอกความสำคัญ/หน่วยกิต/จำนวนครั้งคือ <b>w</b></p><div class="fm ex">ตัวอย่าง: เกรด (x) 4.0 (หน่วยกิต w = 3) และ 3.0 (หน่วยกิต w = 2)<br>(4.0×3 + 3.0×2) ÷ (3+2) = 18 ÷ 5 = 3.60</div>`),
+M("2.3 มัธยฐาน","ค่าตรงกลางหลังเรียงข้อมูล",G2,`<h3>2.3 มัธยฐาน (Median)</h3><p>ค่าที่อยู่ตรงกลางหลังเรียงข้อมูลจากน้อยไปมากแล้ว (ตัวย่อ: Med หรือ Md)</p><ul><li>จำนวนข้อมูลเป็นเลขคี่: หยิบตัวกลางตรง ๆ</li><li>จำนวนข้อมูลเป็นเลขคู่: เอา 2 ตัวกลางบวกกันแล้วหาร 2</li></ul><div class="fm ex">ตัวอย่าง: เรียงแล้ว 12, 15, 18, 22 → Med = (15 + 18) ÷ 2 = 16.5</div>`),
+M("2.4 ฐานนิยม","ค่าที่ซ้ำมากที่สุด",G2,`<h3>2.4 ฐานนิยม (Mode)</h3><p>ค่าที่มีความถี่สูงสุดหรือซ้ำมากที่สุด (ตัวย่อ: Mode หรือ Mo)</p><div class="fm ex"><b>ตัวอย่าง (ดึงจากแผนภาพต้น-ใบ):</b><br>5 | 2, 8 &nbsp;/&nbsp; 6 | 1, 4 &nbsp;/&nbsp; 7 | 0, 5 → ทุกค่าซ้ำ 1 ครั้งเท่ากัน ตอบ <b>“ไม่มีฐานนิยม”</b><br>แต่ถ้าเปลี่ยนแถว 6 เป็น 6 | 1, 4, 4, 9 → ฐานนิยมคือ <b>64</b></div>`)
+]},
 {id:"sci",n:"วิทยาศาสตร์",ic:"🔬",d:"ฟิสิกส์ เคมี ชีววิทยา",t:[
  ["ฟิสิกส์","แรง พลังงาน และการเคลื่อนที่","ฟิสิกส์อธิบายปรากฏการณ์ธรรมชาติด้วยกฎและสมการที่ตรวจสอบได้",["กฎของนิวตัน: F = ma","พลังงานไม่สูญหาย เพียงเปลี่ยนรูป","คลื่น แสง เสียง และไฟฟ้า"]],
  ["เคมี","สสาร ธาตุ และปฏิกิริยา","เคมีศึกษาองค์ประกอบและการเปลี่ยนแปลงของสสารตั้งแต่อะตอมจนถึงสารประกอบ",["ตารางธาตุจัดตามเลขอะตอม","พันธะไอออนิกและโคเวเลนต์","กรด เบส และค่า pH"]],
@@ -111,28 +140,34 @@ const S=[
 ];
 const $=s=>document.querySelector(s);
 const open={1:null,2:null};
-function card(s,i,r){return `<div class="sub"><button class="card" style="background:var(--c${i})" aria-expanded="false" data-i="${i}" data-r="${r}"><span class="ic">${s.ic}</span><span><b>${s.n}</b><span class="d">${s.d}</span></span><span class="ar">⌄</span></button></div>`}
-$("#r1").innerHTML=S.slice(0,3).map((s,i)=>card(s,i,1)).join("");
-$("#r2").innerHTML=S.slice(3).map((s,i)=>card(s,i+3,2)).join("");
+function card(s,i,r){return `<div class="sub" style="--ac:${K[i]}"><button class="card" style="background:var(--c${i})" aria-expanded="false" data-i="${i}" data-r="${r}"><span class="ic">${s.ic}</span><span><b>${s.n}</b><span class="d">${s.d}</span></span><span class="ar">⌄</span></button></div>`}
+const K=["#d6336c","#1553c7","#0f9d78","#7048e8","#d9730d"];
+$("#r1").innerHTML=S.slice(0,3).map((s,i)=>card(s,i,1)).join("")+'<div class="dr" id="d1"></div>';
+$("#r2").innerHTML=S.slice(3).map((s,i)=>card(s,i+3,2)).join("")+'<div class="dr" id="d2"></div>';
+function closeAll(){document.querySelectorAll(".dr").forEach(x=>x.classList.remove("open"));document.querySelectorAll(".card").forEach(x=>x.setAttribute("aria-expanded","false"));document.querySelectorAll(".sub,.row").forEach(x=>x.classList.remove("on","has"));open[1]=open[2]=null}
+addEventListener("keydown",e=>e.key==="Escape"&&closeAll());
 document.addEventListener("click",e=>{
- const b=e.target.closest(".card");if(!b)return;
- const i=+b.dataset.i,r=+b.dataset.r,p=$("#p"+r),was=open[r]===i;
- document.querySelectorAll(`.card[data-r="${r}"]`).forEach(x=>x.setAttribute("aria-expanded","false"));
- if(was){p.classList.remove("open");open[r]=null;return}
- const s=S[i];
- p.firstElementChild.innerHTML=`<div class="pin"><h3>${s.ic} หมวดหมู่ใน${s.n}</h3>`+s.t.map((t,j)=>`<a class="item" href="#${s.id}-${j}"><div><b>${t[0]}</b><small>${t[1]}</small></div><i>›</i></a>`).join("")+`</div>`;
- b.setAttribute("aria-expanded","true");p.classList.add("open");open[r]=i;
+ const b=e.target.closest(".card");
+ if(!b){if(!e.target.closest(".dr"))closeAll();return}
+ const i=+b.dataset.i,r=+b.dataset.r,p=$("#d"+r),was=open[r]===i,s=S[i];
+ closeAll();if(was)return;
+ let g="",h=`<h3 style="margin:0 0 10px;font-size:16px">${s.ic} หมวดหมู่ใน${s.n}</h3>`;
+ s.t.forEach((t,j)=>{if(t[5]&&t[5]!==g){g=t[5];h+=`<div class="gl">${g}</div>`}h+=`<a class="item" href="#${s.id}-${j}"><div><b>${t[0]}</b><small>${t[1]}</small></div><i>›</i></a>`});
+ const sub=b.parentElement;p.innerHTML=h;p.style.borderTopColor=K[i];
+ p.style.transformOrigin=(sub.offsetLeft+sub.offsetWidth/2-p.offsetLeft)+"px 0";
+ b.setAttribute("aria-expanded","true");sub.classList.add("on");b.closest(".row").classList.add("has");p.classList.add("open");open[r]=i;
+ setTimeout(()=>p.scrollIntoView({block:"nearest",behavior:"smooth"}),320);
 });
 function route(){
  const h=location.hash.slice(1),m=h.match(/^([a-z]+)-(\d)$/),pg=$("#page"),home=$("#home");
  if(h==="about"){home.style.display="none";pg.style.display="block";pg.innerHTML=`<div class="bc"><a href="#home">หน้าแรก</a> › เกี่ยวกับเรา</div><div class="art" style="margin-top:14px"><h2>เกี่ยวกับ Knowledge Hub</h2><p>เว็บรวมสรุปเนื้อหาวิชาหลัก 5 วิชา เพื่อให้ทบทวนได้ง่ายและรวดเร็ว</p><p>ติดต่อ: hello@example.com (ตัวอย่าง)</p></div>`;scrollTo(0,0);return}
  const s=m&&S.find(x=>x.id===m[1]),t=s&&s.t[+m[2]];
- if(!t){home.style.display="block";pg.style.display="none";return}
+ if(!t){closeAll();home.style.display="block";pg.style.display="none";return}
  const i=S.indexOf(s);home.style.display="none";pg.style.display="block";
  pg.innerHTML=`<div class="bc"><a href="#home">หน้าแรก</a> › ${s.n} › ${t[0]}</div>
  <div class="ph" style="background:var(--c${i})"><h2>${t[0]}</h2><p>${s.ic} ${s.n} – ${t[1]}</p></div>
- <article class="art"><p>${t[2]}</p><h3>ประเด็นสำคัญ</h3><ul>${t[3].map(x=>`<li>${x}</li>`).join("")}</ul></article>
- <div class="nav2"><a href="#home">← กลับหน้าแรก</a>${s.t.map((x,j)=>j==+m[2]?"":`<a href="#${s.id}-${j}">${x[0]}</a>`).join("")}</div>`;
+ <article class="art">${t[4]||`<p>${t[2]}</p><h3>ประเด็นสำคัญ</h3><ul>${t[3].map(x=>`<li>${x}</li>`).join("")}</ul>`}</article>
+ <div class="nav2"><a href="#home">← กลับหน้าแรก</a>${[+m[2]-1,+m[2]+1].filter(j=>s.t[j]).map(j=>`<a href="#${s.id}-${j}">${j<+m[2]?"← ":""}${s.t[j][0]}${j>+m[2]?" →":""}</a>`).join("")}</div>`;
  scrollTo(0,0);
 }
 addEventListener("hashchange",route);route();
