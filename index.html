@@ -159,7 +159,7 @@ document.addEventListener("click",e=>{
  setTimeout(()=>p.scrollIntoView({block:"nearest",behavior:"smooth"}),320);
 });
 function route(){
- const h=location.hash.slice(1),m=h.match(/^([a-z]+)-(\d)$/),pg=$("#page"),home=$("#home");
+ const h=location.hash.slice(1),m=h.match(/^([a-z]+)-(\d+)$/),pg=$("#page"),home=$("#home");
  if(h==="about"){home.style.display="none";pg.style.display="block";pg.innerHTML=`<div class="bc"><a href="#home">หน้าแรก</a> › เกี่ยวกับเรา</div><div class="art" style="margin-top:14px"><h2>เกี่ยวกับ Knowledge Hub</h2><p>เว็บรวมสรุปเนื้อหาวิชาหลัก 5 วิชา เพื่อให้ทบทวนได้ง่ายและรวดเร็ว</p><p>ติดต่อ: hello@example.com (ตัวอย่าง)</p></div>`;scrollTo(0,0);return}
  const s=m&&S.find(x=>x.id===m[1]),t=s&&s.t[+m[2]];
  if(!t){closeAll();home.style.display="block";pg.style.display="none";return}
