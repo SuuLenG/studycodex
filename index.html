@@ -248,264 +248,56 @@ M("สถานีอวกาศ","การทำงานและการ�
  ["ภูมิศาสตร์","โลก แผนที่ และสิ่งแวดล้อม","ภูมิศาสตร์เชื่อมโยงที่ตั้ง ลักษณะทางกายภาพ กับวิถีชีวิตของมนุษย์",["พิกัดละติจูดและลองจิจูด","ภูมิภาคของไทย 6 ภาค","การเปลี่ยนแปลงสภาพภูมิอากาศ"]],
  ["หน้าที่พลเมืองและเศรษฐศาสตร์","สิทธิ หน้าที่ และการเงิน","พลเมืองที่ดีต้องรู้สิทธิหน้าที่ และเข้าใจพื้นฐานของเศรษฐกิจในชีวิตประจำวัน",["รัฐธรรมนูญและการปกครองระบอบประชาธิปไตย","อุปสงค์ อุปทาน และราคา","การออม การลงทุน และเศรษฐกิจพอเพียง"]]]}
 ];
-const $=s=>document.querySelector(s);
-const open={1:null,2:null};
-function card(s,i,r){return `<div class="sub"><button class="card" aria-expanded="false" data-i="${i}" data-r="${r}"><span class="no">0${i+1}</span><b>${s.n}</b><span class="d">${s.d}</span><span class="ar">+</span></button></div>`}
-const K=["#d6336c","#1553c7","#0f9d78","#7048e8","#d9730d"];
-$("#r1").innerHTML=S.slice(0,3).map((s,i)=>card(s,i,1)).join("")+'<div class="dr" id="d1"></div>';
-$("#r2").innerHTML=S.slice(3).map((s,i)=>card(s,i+3,2)).join("")+'<div class="dr" id="d2"></div>';
-function closeAll(){document.querySelectorAll(".dr").forEach(x=>x.classList.remove("open"));document.querySelectorAll(".card").forEach(x=>x.setAttribute("aria-expanded","false"));document.querySelectorAll(".sub,.row").forEach(x=>x.classList.remove("on","has"));open[1]=open[2]=null}
-addEventListener("keydown",e=>e.key==="Escape"&&closeAll());
-document.addEventListener("click",e=>{
- const b=e.target.closest(".card");
- if(!b){if(!e.target.closest(".dr"))closeAll();return}
- const i=+b.dataset.i,r=+b.dataset.r,p=$("#d"+r),was=open[r]===i,s=S[i];
- closeAll();if(was)return;
- let g="",h=`<h3>หมวดหมู่ใน${s.n}</h3>`;
- s.t.forEach((t,j)=>{if(t[5]&&t[5]!==g){g=t[5];h+=`<div class="gl">${g}</div>`}h+=`<a class="item" href="#${s.id}-${j}"><div><b>${t[0]}</b><small>${t[1]}</small></div><i>›</i></a>`});
- const sub=b.parentElement;p.innerHTML=h;
- p.style.transformOrigin=(sub.offsetLeft+sub.offsetWidth/2-p.offsetLeft)+"px 0";
- b.setAttribute("aria-expanded","true");sub.classList.add("on");b.closest(".row").classList.add("has");p.classList.add("open");open[r]=i;
- setTimeout(()=>p.scrollIntoView({block:"nearest",behavior:"smooth"}),320);
-});
-function route(){clearInterval(T);
- const h=location.hash.slice(1),m=h.match(/^([a-z]+)-(\d+)$/),pg=$("#page"),home=$("#home");
- if(h==="about"){home.style.display="none";pg.style.display="block";pg.innerHTML=`<div class="bc"><a href="#home">หน้าแรก</a> › เกี่ยวกับเรา</div><div class="art" style="margin-top:14px"><h2>เกี่ยวกับ Knowledge Hub</h2><p>เว็บรวมสรุปเนื้อหาวิชาหลัก 5 วิชา เพื่อให้ทบทวนได้ง่ายและรวดเร็ว</p><p>ติดต่อ: hello@example.com (ตัวอย่าง)</p></div>`;scrollTo(0,0);return}
- const s=m&&S.find(x=>x.id===m[1]),t=s&&s.t[+m[2]];
- if(!t){closeAll();dash();home.style.display="block";pg.style.display="none";return}
- const i=S.indexOf(s);home.style.display="none";pg.style.display="block";
- pg.innerHTML=`<div class="bc"><a href="#home">หน้าแรก</a> › ${s.n} › ${t[0]}</div>
- <div class="ph"><h2>${t[0]}</h2><p>${s.n} · ${t[1]}</p></div>
- <div id="qz"></div>
- <article class="art">${t[4]||`<p>${t[2]}</p><h3>ประเด็นสำคัญ</h3><ul>${t[3].map(x=>`<li>${x}</li>`).join("")}</ul>`}</article>
- <button class="btn dn" id="dn"></button><details class="lst"><summary>บทเรียนทั้งหมดใน${s.n}</summary>${s.t.map((x,k)=>`<a href="#${s.id}-${k}"${k==+m[2]?' class="cur"':""}>${ST.done[s.id+"-"+k]?"✓ ":""}${x[0]}</a>`).join("")}</details>
- <div class="nav2"><a href="#home">← กลับหน้าแรก</a>${[+m[2]-1,+m[2]+1].filter(j=>s.t[j]).map(j=>`<a href="#${s.id}-${j}">${j<+m[2]?"← ":""}${s.t[j][0]}${j>+m[2]?" →":""}</a>`).join("")}</div>`;
- ST.last=h;save();wire(s,+m[2]);quiz(h);scrollTo(0,0);
-}
-const ST=(()=>{try{return JSON.parse(localStorage.kh)||{}}catch(e){return{}}})();ST.done=ST.done||{};ST.days=ST.days||[];ST.qz=ST.qz||{};
-const save=()=>{try{localStorage.kh=JSON.stringify(ST)}catch(e){}},today=()=>new Date().toISOString().slice(0,10);
-try{if(localStorage.th)document.documentElement.dataset.theme=localStorage.th}catch(e){}
-$("#tg").onclick=()=>{const r=document.documentElement,n=r.dataset.theme==="light"?"dark":"light";r.dataset.theme=n;try{localStorage.th=n}catch(e){}};
-function jump(id){const f=()=>{closeAll();if(id==="q")$("#q").focus();else if(id)$("#"+id).scrollIntoView({behavior:"smooth"});else scrollTo({top:0,behavior:"smooth"})};if(location.hash&&location.hash!=="#home"){location.hash="home";setTimeout(f,60)}else f()}
-function wire(s,j){const id=s.id+"-"+j,b=$("#dn");let c=ST.done[id]?0:30;const set=()=>{const d=!!ST.done[id];b.disabled=c>0;b.textContent=d?"✓ เรียนจบแล้ว":c>0?`ทำเครื่องหมายว่าเรียนจบ (รออ่านอีก ${c} วินาที)`:"ทำเครื่องหมายว่าเรียนจบ (+10 XP)";b.classList.toggle("on",d)};set();clearInterval(T);if(c>0)T=setInterval(()=>{c--;set();if(c<=0)clearInterval(T)},1000);
- b.onclick=()=>{if(ST.done[id])delete ST.done[id];else{ST.done[id]=1;const d=today();if(!ST.days.includes(d))ST.days.push(d)}save();set()}}
-function dash(){
- const n=Object.keys(ST.done).length,xp=n*10+Object.keys(ST.qz).length*5,lv=Math.floor(xp/100)+1,tot=S.reduce((a,s)=>a+s.t.length,0),td=today(),q=ST.days.includes(td);
- let st=0,d=new Date();if(!q)d.setDate(d.getDate()-1);
- while(ST.days.includes(d.toISOString().slice(0,10))){st++;d.setDate(d.getDate()-1)}
- const lm=ST.last&&ST.last.match(/^([a-z]+)-(\d+)$/),ls=lm&&S.find(x=>x.id===lm[1]),lt=ls&&ls.t[+lm[2]];
- $("#dash").innerHTML=`<div class="dash">
- <div class="tile"><small>ระดับ</small><b>Lv ${lv}</b><div class="bar"><i style="width:${xp%100}%"></i></div><small>${xp%100}/100 XP · เรียนจบ ${n}/${tot} บท</small></div>
- <div class="tile"><small>เรียนต่อจากจุดเดิม</small><b>${lt?lt[0]:S[0].t[0][0]}</b><small>${lt?ls.n:S[0].n}</small><a class="go" href="#${lt?ST.last:"thai-0"}">${lt?"เรียนต่อ":"เริ่มเรียน"} →</a></div>
- <div class="tile"><small>เควสต์ประจำวัน</small><b>${q?"สำเร็จแล้ว ✓":"เรียนจบ 1 บทเรียน"}</b><small>${q?"วันนี้เรียนแล้ว":"รับ +10 XP"} · เรียนต่อเนื่อง ${st} วัน</small></div>
- <div class="tile w"><small>ความคืบหน้าแต่ละวิชา</small><div class="sp">${S.map(s=>{const c=s.t.filter((_,j)=>ST.done[s.id+"-"+j]).length;return `<div>${s.n}<span>${c}/${s.t.length}</span><div class="bar"><i style="width:${c/s.t.length*100}%"></i></div></div>`}).join("")}</div></div></div>`}
-let T;
-const QZ={
-"thai-0":["คำในภาษาไทยแบ่งเป็นกี่ชนิด?","7",["ลองย้อนอ่านประโยคแรกของหัวข้อประเด็นสำคัญ","ในเนื้อหามีชนิดคำยกตัวอย่าง เช่น นาม สรรพนาม กริยา วิเศษณ์","ตอบเป็นตัวเลขอย่างเดียว ไม่ต้องใส่หน่วย"]],
-"thai-1":["การอ่านจับใจความที่ดี ต้องแยกใจความสำคัญออกจากอะไร?","รายละเอียด",["ดูหัวข้อ “อ่านจับใจความ” ในเนื้อหา","ใจความสำคัญคือประเด็นหลัก ส่วนอีกฝั่งคือสิ่งที่ขยายประเด็นนั้น","คำตอบเป็นคำนาม 4 พยางค์ ขึ้นต้นด้วย “ร”"]],
-"thai-2":["ฉันทลักษณ์ได้แก่ กลอน กาพย์ โคลง ฉันท์ และอะไร?","ร่าย",["ลองดูบรรทัดแรกของประเด็นสำคัญ","เป็นคำสั้น ๆ พยางค์เดียว","เป็นฉันทลักษณ์ที่ไม่บังคับสัมผัสเคร่งเท่าชนิดอื่น"]],
-"math-0":["คะแนน 14, 16, 18, 15, 19 ค่า x₃ คือเท่าใด?","18",["ตัวห้อยบอกลำดับที่ ไม่ใช่เลขยกกำลัง","x₃ คือข้อมูลตัวที่ 3","นับตามลำดับที่โจทย์ให้: ตัวที่ 1 คือ 14, ตัวที่ 2 คือ 16 แล้วตัวที่ 3 คืออะไร"]],
-"math-1":["ข้อมูล 4, 6, 10, 12 ค่าเฉลี่ยเลขคณิตเท่าใด?","8",["ทุกตัวบวกกัน แล้วหารด้วยจำนวนตัว","จำนวนตัวทั้งหมด n = 4 ไม่ใช่ 2","ลองหาผลรวมก่อน แล้วค่อยหารด้วย 4"]],
-"math-2":["ข้อมูลมีค่าสูงสุด 88 ต่ำสุด 52 พิสัยเท่าใด?","36",["พิสัยคือระยะห่างระหว่างค่ามากสุดกับค่าน้อยสุด","ใช้การลบ ไม่ใช่การบวก","พิสัย = ค่าสูงสุด − ค่าต่ำสุด ลองแทนค่าดู"]],
-"math-3":["ชั้น 70–79 ขอบบนคือเท่าใด?","79.5",["ข้อมูลเป็นจำนวนเต็มติดกัน ขอบชั้นจะอยู่กึ่งกลางระหว่างชั้น","ขอบบนอยู่เหนือค่าสูงสุดของชั้น","ขอบบน = ค่าสูงสุดของชั้น + 0.5"]],
-"math-4":["ข้อมูล 2, 3, 3, 4, 4, 4, 5 มีกี่จุดวางซ้อนกันเหนือเลข 4?","3",["1 จุด = ข้อมูล 1 ค่า","ค่าซ้ำจะวางจุดซ้อนกัน","นับว่าเลข 4 ปรากฏในข้อมูลกี่ครั้ง"]],
-"math-5":["แผนภาพต้น-ใบ ลำต้น 7 ใบ 3 หมายถึงเลขอะไร?","73",["ลำต้นคือหลักสิบขึ้นไป","ใบคือหลักสุดท้าย","อ่านจากลำต้นออกไปหาใบ เหมือน 6|5 = 65"]],
-"math-6":["ข้อมูล n = 7 ตัว Q₁ อยู่ที่ตำแหน่งที่เท่าใด?","2",["ใช้สูตรตำแหน่ง Q_k = k(n + 1) ÷ 4","Q₁ คือ k = 1","แทน n = 7 แล้วคำนวณ (1 × 8) ÷ 4"]],
-"math-7":["เวลาทบทวนเพิ่มขึ้น คะแนนสอบก็เพิ่มตาม เป็นความสัมพันธ์เชิงอะไร? (บวก/ลบ)","บวก|เชิงบวก",["ดูทิศทางของแนวโน้มในกราฟตัวอย่าง","ถ้าสองตัวแปรเพิ่มไปด้วยกัน แนวโน้มจะพุ่งขึ้น","มี 2 ตัวเลือกคือ บวก กับ ลบ ลองเลือกให้ตรงกับการ “พุ่งขึ้น”"]],
-"math-8":["ข้อมูล 2, 4, 6, 8 ค่าเฉลี่ยเท่าใด?","5",["รวมข้อมูลทั้งหมดก่อน","แล้วหารด้วยจำนวนตัว n","ผลรวมคือ 20 ลองหารต่อ"]],
-"math-9":["เกรด 4.0 หน่วยกิต 2 และเกรด 2.0 หน่วยกิต 3 ค่าเฉลี่ยถ่วงน้ำหนักเท่าใด?","2.8|2.80",["เกรดคือ x ส่วนหน่วยกิตคือ w","คูณ w × x ของแต่ละวิชา แล้วบวกกัน","เอาผลรวมนั้นหารด้วย Σw = 2 + 3"]],
-"math-10":["เรียงแล้ว 3, 5, 9, 11 มัธยฐานคือเท่าใด?","7",["จำนวนข้อมูลเป็นเลขคู่หรือคี่?","เลขคู่ ต้องใช้ 2 ตัวกลาง","เอา 2 ตัวกลางมาบวกกัน แล้วหาร 2"]],
-"math-11":["ข้อมูล 1, 2, 2, 3, 3, 3, 4 ฐานนิยมคือเท่าใด?","3",["ฐานนิยมคือค่าที่ซ้ำมากที่สุด","ลองนับว่าแต่ละค่าปรากฏกี่ครั้ง","ค่าที่ปรากฏ 3 ครั้งมีอยู่ค่าเดียว"]],
-"sci-0":["มวล 2 kg ความเร่ง 3 m/s² แรง F เท่ากับกี่นิวตัน?","6",["กฎของนิวตันในเนื้อหามีสูตรอยู่","F = ma","ใช้การคูณ m กับ a"]],
-"sci-1":["ตารางธาตุจัดเรียงธาตุตามอะไร?","เลขอะตอม",["ดูประเด็นแรกในเนื้อหา","เป็นตัวเลขประจำแต่ละธาตุ","คำตอบมี 2 คำ ขึ้นต้นด้วย “เลข”"]],
-"sci-2":["หน่วยพื้นฐานของสิ่งมีชีวิตคืออะไร?","เซลล์",["ดูประเด็นแรกในเนื้อหา","สิ่งมีชีวิตทั้งหมดประกอบขึ้นจากสิ่งเล็ก ๆ นี้","คำตอบเป็นคำ 1 พยางค์ ขึ้นต้นด้วย “เ”"]],
-"eng-0":["เติมรูปกริยาที่ถูกต้อง: I ___ (study) yesterday.","studied",["คำว่า yesterday บอกว่าเป็นเหตุการณ์ในอดีต","ใช้ Past Simple","กริยาลงท้ายด้วย y ให้เปลี่ยน y เป็น i แล้วเติม ed"]],
-"eng-1":["Phrasal verb: give ___ แปลว่า ยอมแพ้ เติมคำที่หายไป","up",["ดูตัวอย่างในหัวข้อ Phrasal verbs","เป็นคำบุพบท/กริยาวิเศษณ์สั้น ๆ","มี 2 ตัวอักษร ตรงข้ามกับ down"]],
-"eng-2":["ประโยคที่บอกใจความหลักของย่อหน้าเรียกว่า ___ sentence","topic",["ดูโครงสร้างย่อหน้าในประเด็นสำคัญ","ประโยคนี้อยู่ต้นย่อหน้า","เป็นคำนามที่แปลว่า หัวข้อ"]],
-"soc-0":["ราชธานีของไทยเรียงตามเวลา เริ่มต้นที่อาณาจักรใด?","สุโขทัย",["ดูลำดับในประเด็นแรก","ลำดับคือ ? → อยุธยา → ธนบุรี → รัตนโกสินทร์","คำตอบขึ้นต้นด้วย “สุ”"]],
-"soc-1":["ประเทศไทยแบ่งเป็นกี่ภาค (ตามเนื้อหา)?","6",["ดูประเด็นที่ 2 ในเนื้อหา","ตอบเป็นตัวเลขอย่างเดียว","มากกว่า 5 และน้อยกว่า 7"]],
-"soc-2":["อุปสงค์และอุปทานร่วมกันกำหนดสิ่งใดในตลาด?","ราคา",["ดูประเด็นที่ 2 ในเนื้อหา","สิ่งที่ผู้ซื้อและผู้ขายตกลงกัน","คำตอบเป็นคำ 1 พยางค์ ขึ้นต้นด้วย “ร”"]]};
-Object.assign(QZ,NEWQ);const norm=s=>String(s).replace(/[\s,]/g,"").toLowerCase();
-function quiz(id){
- const box=$("#qz"),q=QZ[id];if(!q||!box)return;
- if(ST.qz[id]){box.innerHTML='<div class="fm ok">✓ ผ่านมินิเกมบทนี้แล้ว</div>';return}
- start();
- function start(){let n=0;
-  box.innerHTML=`<div class="game"><small>มินิเกม · ทดสอบความเข้าใจ</small><p class="qq">${q[0]}</p><div class="qr"><input id="qa" placeholder="พิมพ์คำตอบ" autocomplete="off"><button class="btn" id="qb">ตรวจคำตอบ</button></div><div id="qf" aria-live="polite"></div></div>`;
-  const go=()=>{const v=norm($("#qa").value);if(!v)return;
-   if(q[1].split("|").some(a=>norm(a)===v)){ST.qz[id]=1;save();$("#qf").innerHTML='<div class="fm ok">ถูกต้อง! ได้ +5 XP</div>';$("#qa").disabled=$("#qb").disabled=true}
-   else{n++;$("#qf").innerHTML='<div class="fm bad">ยังไม่ใช่ ลองใหม่อีกครั้ง — คำใบ้:</div><ol class="hs">'+q[2].slice(0,n).map(h=>`<li>${h}</li>`).join("")+'</ol>'+(n>q[2].length?'<small>ลองย้อนอ่านเนื้อหาด้านบนอีกรอบ แล้วตอบใหม่</small>':"");$("#qa").select()}};
-  $("#qb").onclick=go;$("#qa").onkeydown=e=>{if(e.key==="Enter")go()};setTimeout(()=>$("#qa").focus({preventScroll:true}),400)}}
-addEventListener("hashchange",route);route();
-$("#q").addEventListener("input",e=>{
- const v=e.target.value.trim(),r=$("#res");if(!v){r.style.display="none";return}
- const out=[];S.forEach(s=>s.t.forEach((t,j)=>{if((t[0]+t[1]+t[2]+s.n+t[3].join()).toLowerCase().includes(v.toLowerCase()))out.push(`<a href="#${s.id}-${j}">${s.n} › ${t[0]}</a>`)}));
- r.innerHTML=out.join("")||`<a>ไม่พบข้อมูล</a>`;r.style.display="block";
-});
-document.addEventListener("click",e=>{if(!e.target.closest(".sw"))$("#res").style.display="none";if(e.target.closest("#res a[href]")){$("#res").style.display="none";$("#q").value=""}});
-</script>
-</body>
-</html><!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Knowledge Hub – สรุปวิชาหลัก 5 วิชา</title>
-<meta name="claude:search" content="เว็บสรุปเนื้อหาวิชาหลัก 5 วิชา ได้แก่ ภาษาไทย คณิตศาสตร์ วิทยาศาสตร์ ภาษาอังกฤษ และสังคมศึกษา จัดเป็นพีระมิดคว่ำ กดวิชาเพื่อเลื่อนดูหมวดย่อย แล้วเปิดอ่านสรุปแต่ละหัวข้อ หน้าตาคล้ายเว็บคลังความรู้หรือบทเรียนออนไลน์">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0d0e10;--sf:#141517;--sf2:#1a1c1f;--card:var(--sf);--line:#26282c;--line2:#3a3d42;--text:#e6e7e9;--mute:#8b9098;--ac:#8b7df0;--brand:var(--ac);--ac2:#c9a64e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
-*{box-sizing:border-box}
-body{margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.75;-webkit-font-smoothing:antialiased}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:12px 24px}
-.logo{font-weight:600;font-size:17px;letter-spacing:.01em;color:var(--text);text-decoration:none;line-height:1.2}
-.logo small{display:block;font-weight:400;font-size:11px;color:var(--mute);letter-spacing:0}
-nav{display:flex;gap:22px;margin-left:auto}
-nav a{color:var(--mute);text-decoration:none;font-size:14px}nav a:hover{color:var(--text)}
-.sw{position:relative}
-.sw input{border:1px solid var(--line);background:var(--sf);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;width:200px;outline:0}
-.sw input:focus{border-color:var(--line2)}
-#res{position:absolute;right:0;top:115%;width:290px;background:var(--sf2);border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 30px #0009;display:none;overflow:hidden}
-#res a{display:block;padding:9px 14px;color:var(--text);text-decoration:none;font-size:14px}#res a:hover{background:var(--sf)}
-.btn{background:transparent;color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:7px 16px;font:inherit;font-size:14px;cursor:pointer}.btn:hover{background:var(--sf2)}
-.hero .wrap{padding:72px 20px 8px}
-.hero h1{font-size:clamp(30px,5.5vw,52px);font-weight:600;line-height:1.2;letter-spacing:-.01em;margin:0 0 14px}
-.hero p{margin:0;color:var(--mute);font-size:17px;max-width:520px}
-.wrap{max-width:1000px;margin:0 auto;padding:24px 20px 80px}
-.sec{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:.08em;margin:36px 0 14px}
-.row{display:flex;gap:14px;justify-content:center;position:relative;z-index:1}
-.row.r1{margin-bottom:14px}
-.row.r2{width:66.66%;margin:0 auto}.row.has{z-index:4}
-.sub{flex:1 1 0;min-width:0;position:relative}
-.card{position:relative;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--sf);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
-.card:hover{border-color:var(--line2);background:var(--sf2)}
-.card[aria-expanded=true]{border-color:#5a5e66;background:var(--sf2)}
-.card .no{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:.06em}
-.card b{font-size:20px;font-weight:600;line-height:1.35}
-.card .d{font-size:13px;color:var(--mute)}
-.card .ar{position:absolute;top:14px;right:18px;font-size:20px;line-height:1;color:var(--mute);transition:transform .25s}
-.card[aria-expanded=true] .ar{transform:rotate(45deg);color:var(--text)}
-.sub.on:after{content:"";position:absolute;left:50%;top:calc(100% + 4px);width:12px;height:12px;margin-left:-6px;background:var(--sf2);border-left:1px solid var(--line2);border-top:1px solid var(--line2);transform:rotate(45deg);z-index:6}
-.dr{position:absolute;left:0;right:0;top:calc(100% + 10px);background:var(--sf2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 24px 48px #000a;padding:0 12px;max-height:0;opacity:0;visibility:hidden;overflow:hidden;transform:scaleY(.6);transition:all .28s ease}
-.dr.open{max-height:68vh;padding:10px 12px 8px;opacity:1;visibility:visible;overflow:auto;transform:none}
-.row.r2 .dr{left:-25%;right:-25%}
-.dr h3{font-size:12px;font-weight:500;color:var(--mute);letter-spacing:.06em;margin:6px 8px 4px}
-.gl{font-size:12px;font-weight:500;color:var(--ac);letter-spacing:.04em;margin:16px 8px 2px}
-.item{display:flex;align-items:baseline;gap:12px;padding:11px 8px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);border-radius:6px}
-.item:last-child{border-bottom:0}.item:hover{background:var(--sf)}
-.item b{font-weight:500}.item small{color:var(--mute);display:block;font-size:13px;line-height:1.5}.item i{margin-left:auto;color:var(--mute);font-style:normal}
-#page{display:none;max-width:760px;margin:0 auto;padding:28px 20px 72px}
-.bc{font-size:13px;color:var(--mute)}.bc a{color:var(--mute)}.bc a:hover{color:var(--text)}
-.ph{padding:20px 0 22px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.ph h2{margin:0;font-size:clamp(26px,4.5vw,38px);font-weight:600;line-height:1.25;letter-spacing:-.01em}.ph p{margin:6px 0 0;color:var(--mute)}
-.art{color:color-mix(in srgb,var(--text) 88%,var(--bg))}
-.art h3{font-size:18px;font-weight:600;color:var(--text);margin:28px 0 8px}
-.art ul{padding:0;list-style:none}.art li{padding:5px 0 5px 20px;position:relative}.art li:before{content:"–";position:absolute;left:2px;color:var(--mute)}
-.art b{color:var(--text);font-weight:500}
-.fm{background:var(--sf);border:1px solid var(--line);border-left:3px solid var(--ac);padding:10px 14px;border-radius:8px;margin:12px 0}.ex{border-left-color:var(--ac2)}
-.art svg{display:block;width:100%;max-width:520px;margin:16px auto;background:var(--sf);border:1px solid var(--line);border-radius:12px;color:var(--text)}
-.art svg text{fill:var(--text);font-size:12px}.art svg text.y{fill:var(--ac2)}
-.art svg [fill="#8b5cf6"]{fill:#8e86c9}.art svg [stroke="#e0a100"]{stroke:#c9a64e}.art svg [fill="#e0a100"]{fill:#c9a64e}
-.nav2{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
-.nav2 a{padding:7px 14px;border:1px solid var(--line);border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px}.nav2 a:hover{color:var(--text);border-color:var(--line2)}
-footer{text-align:center;color:var(--mute);font-size:13px;padding:24px;border-top:1px solid var(--line)}
-@media(max-width:700px){.row{gap:8px}.row.r1{margin-bottom:8px}.row.r2{width:70%}.row.r2 .dr{left:-21.4%;right:-21.4%}.card{align-items:center;text-align:center;padding:14px 4px}.card b{font-size:14px}.card .d,.card .ar,.card .no{display:none}nav{display:none}.sw{flex:1}.sw input{width:100%}header{gap:10px;padding:10px 14px}.logo small{display:none}.btn{padding:7px 12px}.hero .wrap{padding-top:44px}.wrap{padding-bottom:60px}.sec{margin-top:28px}}
-html[data-theme="light"]{color-scheme:light;--bg:#f5f6fa;--sf:#fff;--sf2:#eef0f6;--line:#e1e3ec;--line2:#c9cddb;--text:#1b1d2a;--mute:#666c85;--ac:#6756e8;--ac2:#b9791a}
-html[data-theme="light"] .dr,html[data-theme="light"] #res{box-shadow:0 16px 36px #1b1d2a26}
-.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px}
-.tile{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}.tile.w{grid-column:1/-1}
-.tile small{color:var(--mute);font-size:12.5px;display:block}.tile b{font-size:20px;font-weight:600;display:block;line-height:1.4;margin:2px 0}
-.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .4s}
-.go{display:inline-block;margin-top:6px;color:var(--ac);text-decoration:none;font-weight:500;font-size:14px}.go:hover{text-decoration:underline}
-.sp{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:10px;font-size:13.5px}.sp span{color:var(--mute);float:right}
-.dn{margin-top:28px}.dn.on{border-color:var(--ac);color:var(--ac)}
-.lst{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:var(--sf)}.lst summary{padding:10px 14px;cursor:pointer;color:var(--mute);font-size:14px}
-.lst a{display:block;padding:8px 14px;color:var(--text);text-decoration:none;font-size:14px;border-top:1px solid var(--line)}.lst a:hover{background:var(--sf2)}.lst a.cur{color:var(--ac);font-weight:500}
-.bn{display:none}
-@media(max-width:700px){.dash{grid-template-columns:1fr}.sp{grid-template-columns:1fr 1fr;gap:12px}body{padding-bottom:64px}
-.bn{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--sf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.bn button{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;padding:12px 4px;min-height:48px;cursor:pointer}.bn button:hover{color:var(--text)}}
-.cd{margin-top:28px;color:var(--mute);font-size:14px;padding:10px 14px;border:1px dashed var(--line2);border-radius:10px}
-.game{margin-top:28px;background:var(--sf);border:1px solid var(--ac);border-radius:14px;padding:16px 18px}.game small{color:var(--mute)}
-.qq{font-size:18px;font-weight:500;margin:6px 0 12px;color:var(--text)}.qr{display:flex;gap:8px}
-.qr input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:inherit;padding:8px 12px;outline:0}.qr input:focus{border-color:var(--ac)}
-.hs{margin:10px 0 0;padding-left:22px;color:var(--mute);font-size:14px}.hs li{padding:2px 0}.hs li:before{content:none}
-.bad{border-left-color:var(--ac2)}.ok{border-left-color:#3fa77a}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-</style>
-</head>
-<body>
-<header>
- <a class="logo" href="#home">Knowledge Hub<small>เรียนรู้ • ค้นหา • พัฒนาตัวเอง</small></a>
- <nav><a href="#home">หน้าแรก</a><a href="#about">เกี่ยวกับเรา</a><a href="#about">ติดต่อเรา</a></nav>
- <div class="sw"><input id="q" placeholder="ค้นหาข้อมูล…" autocomplete="off"><div id="res"></div></div>
- <button class="btn" id="tg" aria-label="สลับโหมดสว่าง/มืด">◐</button>
-</header>
-
-<main id="home">
- <section class="hero"><div class="wrap"><h1>สรุปวิชาหลัก<br>อ่านง่าย ทบทวนเร็ว</h1><p>เลือกวิชาด้านล่างเพื่อดูหมวดย่อย แล้วเปิดอ่านสรุปของแต่ละหัวข้อ</p></div></section>
- <div class="wrap">
-  <div id="dash"></div>
-  <div class="sec" id="subjects">วิชาหลัก</div>
-  <div class="row r1" id="r1"></div>
-  <div class="row r2" id="r2"></div>
- </div>
-</main>
-
-<section id="page"></section>
-<nav class="bn" aria-label="เมนูหลัก"><button onclick="jump('')">หน้าแรก</button><button onclick="jump('subjects')">วิชา</button><button onclick="jump('dash')">ความคืบหน้า</button><button onclick="jump('q')">ค้นหา</button></nav>
-<footer>© Knowledge Hub – เว็บตัวอย่างสรุปเนื้อหาวิชาหลัก</footer>
-
-<script>
-const G0="โพยกันพลาด",G1="บทที่ 1 การวิเคราะห์และการนำเสนอข้อมูลเชิงปริมาณด้วยตารางความถี่",G2="บทที่ 2 ค่าวัดทางสถิติ";
-const M=(a,b,g,h)=>[a,b,b,[],h,g];
-const DOTS=[[2,1],[3,2],[4,3],[5,1],[6,2]].map(([v,c])=>Array.from({length:c},(_,k)=>`<circle cx="${60+(v-1)*60}" cy="${106-k*17}" r="8" fill="#8b5cf6"/>`).join("")).join("");
-
-const S=[
-{id:"thai",n:"ภาษาไทย",ic:"📖",d:"หลักภาษา การอ่าน วรรณคดี",t:[
- ["หลักภาษาไทย","พื้นฐานการใช้ภาษาให้ถูกต้อง","ภาษาไทยมีพยัญชนะ 44 รูป สระ 21 รูป วรรณยุกต์ 4 รูป 5 เสียง การเข้าใจโครงสร้างประโยคและชนิดของคำช่วยให้สื่อสารได้ชัดเจน",["คำมี 7 ชนิด เช่น นาม สรรพนาม กริยา วิเศษณ์","ประโยคมี 3 แบบ คือ ความเดียว ความรวม ความซ้อน","คำราชาศัพท์ใช้กับพระมหากษัตริย์และพระบรมวงศานุวงศ์"]],
- ["การอ่านและการเขียน","จับใจความ สรุป เรียบเรียง","การอ่านที่ดีต้องแยกใจความสำคัญออกจากรายละเอียด และการเขียนต้องมีเรื่องที่ชัดเจน ลำดับเป็นขั้นตอน",["อ่านจับใจความ: หาประเด็นหลักและประเด็นรอง","เขียนย่อหน้า: ใจความสำคัญ + ประโยคขยาย","เขียนรายงาน จดหมาย และเรียงความ"]],
- ["วรรณคดีและวรรณกรรม","คุณค่าของงานประพันธ์ไทย","วรรณคดีสะท้อนวัฒนธรรมและความคิดของคนในแต่ละยุค ควรศึกษาเนื้อเรื่อง คุณค่า และฉันทลักษณ์ควบคู่กัน",["ฉันทลักษณ์: กลอน กาพย์ โคลง ฉันท์ ร่าย","เรื่องสำคัญ: พระอภัยมณี รามเกียรติ์ ขุนช้างขุนแผน","วิเคราะห์คุณค่าด้านสังคม วัฒนธรรม และสำนวนภาษา"]]]},
-{id:"math",n:"คณิตศาสตร์",ic:"➗",d:"สถิติ: ค่ากลาง แผนภาพ",t:[
-M("ความหมายของตัวแปร","ตัวแปรคือ “ช่องเก็บค่า”",G0,`<h3>ความหมายของตัวแปรแบบเข้าใจง่าย</h3><p>ตัวแปรคือ “ช่องเก็บค่า” ที่เปลี่ยนไปตามข้อมูลแต่ละชิ้น เช่น คะแนนสอบของแต่ละคน (x<sub>i</sub>) หรือน้ำหนักความสำคัญของแต่ละวิชา (w) ตัวห้อยล่างอย่าง i แค่บอกลำดับที่ <b>ไม่ใช่เลขยกกำลัง</b></p><div class="fm ex">ตัวอย่าง: คะแนนสอบย่อย 5 ครั้ง ได้แก่ 14, 16, 18, 15, 19<br>จะได้ x<sub>1</sub> = 14, x<sub>2</sub> = 16, …, x<sub>5</sub> = 19</div>`),
-M("การ์ดโพยฉบับย่อ","สูตรเฉลี่ย มัธยฐาน ฐานนิยม ฮิสโทแกรม",G0,`<h3>การ์ดโพยฉบับย่อ (Quick Cheat Sheet)</h3>
-<div class="fm"><b>1. ค่าเฉลี่ยเลขคณิต (x̄)</b><br>Σ = บวกให้หมด | x<sub>i</sub> = ตัวข้อมูลจริง ๆ | n = จำนวนตัวทั้งหมด<br>สูตร: <b>ทุกตัวบวกกัน ÷ จำนวนตัวทั้งหมด (n)</b> (ห้ามเผลอหาร 2!)</div>
-<div class="fm"><b>2. ค่าเฉลี่ยถ่วงน้ำหนัก</b><br>ดูว่าโจทย์ถามหาอะไร ตัวนั้นคือ x ตัวที่เหลือคือ w (น้ำหนัก)<br>สูตร: <b>(ค่า × น้ำหนัก) บวกให้หมด ÷ น้ำหนักทุกอันบวกกัน</b></div>
-<div class="fm"><b>3. ค่าเฉลี่ยรวม</b><br>ใช้ตอนมีหลายกลุ่มแยกกัน (เช่น ห้อง A กับ ห้อง B)<br>สูตร: <b>(จำนวน × เฉลี่ย) ซ้ำไปจนหมดทุกกลุ่ม ÷ จำนวนทุกกลุ่มบวกกัน</b></div>
-<div class="fm ex"><b>4. กันพลาดสั้น ๆ</b><ul><li><b>มัธยฐาน (Med):</b> เรียงน้อยไปมาก → ใช้ (n+1) ÷ 2 หาตำแหน่ง → ถ้า n คู่ เอา 2 ตัวกลางบวกกันแล้วหาร 2</li><li><b>ฐานนิยม (Mode):</b> ตัวที่ซ้ำเยอะที่สุด (ถ้าซ้ำเท่ากันหมด หรือซ้ำเยอะสุดเท่ากันหลายตัว ตอบ “ไม่มี”)</li><li><b>ฮิสโทแกรม:</b> แท่งติดกัน / แกนตั้งคือความถี่ / ระวังโจทย์ถาม “มากกว่า…” ต้องบวกทุกแท่งที่เข้าเงื่อนไข</li></ul></div>`),
-M("1.1 ตารางความถี่แบบกลุ่ม","พิสัย อันตรภาคชั้น ความกว้างชั้น",G1,`<h3>1.1 การจัดแจงข้อมูลความถี่แบบกลุ่ม</h3><p>การจับข้อมูลดิบจำนวนมากมาแบ่งเป็นช่วง ๆ แล้วนับว่าแต่ละช่วงมีกี่ตัว เพื่อให้อ่านภาพรวมง่ายขึ้น</p><p><b>ขั้นตอน:</b> เรียงข้อมูล → หาพิสัย → กำหนดจำนวนชั้น → หาความกว้างชั้น → นับความถี่</p><div class="fm ex">ตัวอย่าง: คะแนนสอบของห้อง 12 คน: 52, 58, 61, 64, 67, 70, 72, 75, 79, 83, 88, 94</div><ul><li><b>พิสัย (Range):</b> ระยะห่างระหว่างค่ามากสุดกับค่าน้อยสุด<div class="fm">พิสัย = ค่าสูงสุด − ค่าต่ำสุด<br>ตัวอย่าง: 94 − 52 = 42</div></li><li><b>อันตรภาคชั้น (Class Interval):</b> แต่ละช่วงคะแนนที่แบ่งไว้ เช่น 50–59, 60–69 (มักแบ่งราว 5–15 ชั้น)</li><li><b>ความกว้างอันตรภาคชั้น (I):</b><div class="fm">I = พิสัย ÷ จำนวนชั้น (ถ้าหารไม่ลงตัวให้ปัดขึ้นเสมอ)<br>ตัวอย่าง: 42 ÷ 5 = 8.4 → ปัดขึ้นเป็น 9</div></li></ul>`),
-M("★ 1.2 ฮิสโทแกรม","แท่งติดกัน ขอบชั้น จุดกึ่งกลาง",G1,`<h3>★ 1.2 ฮิสโทแกรม (Histogram)</h3><p>แผนภูมิแท่งที่ “แท่งติดกัน” ใช้แสดงการกระจายของข้อมูลเชิงปริมาณต่อเนื่อง แกนนอนคือช่วงข้อมูล/ขอบชั้น แกนตั้งคือความถี่</p><div class="fm">(กรณีข้อมูลจำนวนเต็มติดกัน)<br>ขอบล่าง = ค่าต่ำสุดของชั้น − 0.5<br>ขอบบน = ค่าสูงสุดของชั้น + 0.5<br>จุดกึ่งกลางชั้น = (ขอบล่าง + ขอบบน) ÷ 2</div><div class="fm ex">ตัวอย่าง: ชั้น 60–69 → ขอบล่าง = 59.5, ขอบบน = 69.5, จุดกึ่งกลาง = 64.5</div>
-<svg viewBox="0 0 520 270" role="img" aria-label="ฮิสโทแกรมคะแนนสอบ"><g stroke="currentColor" fill="#8b5cf6" fill-opacity=".7"><rect x="60" y="160" width="84" height="50"/><rect x="144" y="135" width="84" height="75"/><rect x="228" y="110" width="84" height="100"/><rect x="312" y="160" width="84" height="50"/><rect x="396" y="185" width="84" height="25"/></g><path d="M60 30V210H490" stroke="currentColor" fill="none"/><g stroke="#e0a100" stroke-dasharray="4"><path d="M144 100V210M228 100V210M186 62V135"/><path d="M385 98L314 152" stroke-dasharray="0"/></g><circle cx="313" cy="151" r="3" fill="#e0a100"/>
-<g text-anchor="middle"><text x="102" y="241">50–59</text><text x="186" y="241">60–69</text><text x="270" y="241">70–79</text><text x="354" y="241">80–89</text><text x="438" y="241">90–99</text><text x="60" y="226">49.5</text><text x="144" y="226">59.5</text><text x="228" y="226">69.5</text><text x="312" y="226">79.5</text><text x="396" y="226">89.5</text><text x="480" y="226">99.5</text><text x="270" y="262">ช่วงคะแนน (ขอบชั้น)</text><text class="y" x="186" y="56">จุดกึ่งกลาง (64.5)</text><text class="y" x="425" y="90">แท่งต้องติดกัน</text></g><text class="y" x="140" y="96" text-anchor="end">ขอบล่าง (59.5)</text><text class="y" x="232" y="96">ขอบบน (69.5)</text><g text-anchor="end"><text x="52" y="214">0</text><text x="52" y="189">1</text><text x="52" y="164">2</text><text x="52" y="139">3</text><text x="52" y="114">4</text></g><text transform="rotate(-90 16 120)" x="16" y="120" text-anchor="middle">ความถี่</text></svg>`),
-M("1.3 แผนภาพจุด","1 จุด = ข้อมูล 1 ค่า",G1,`<h3>1.3 แผนภาพจุด (Dot Plot)</h3><p>แผนภาพที่ใช้จุด 1 จุดแทนข้อมูล 1 ค่า เหนือเส้นจำนวน วางซ้อนกันเมื่อค่าซ้ำ เหมาะกับข้อมูลชุดเล็กที่อยากเห็น “กระจุก” และ “ความซ้ำ” ทันที</p><p><b>วิธีทำ:</b> ลากเส้นจำนวน → ใส่จุดตามค่าจริงของแต่ละตัว → เรียงจุดในแนวตั้งให้ระยะเท่ากัน</p><div class="fm ex">ตัวอย่างข้อมูล: 2, 3, 3, 4, 4, 4, 5, 6, 6</div>
-<svg viewBox="0 0 480 170" role="img" aria-label="แผนภาพจุด"><circle cx="50" cy="30" r="8" fill="#8b5cf6"/><text x="66" y="34">1 จุด = ข้อมูล 1 ค่า</text><text x="450" y="34" text-anchor="end" class="y">ค่าซ้ำ → วางจุดซ้อนกัน</text>${DOTS}<path d="M30 122H450M60 122v6M120 122v6M180 122v6M240 122v6M300 122v6M360 122v6M420 122v6" stroke="currentColor"/><g text-anchor="middle"><text x="60" y="144">1</text><text x="120" y="144">2</text><text x="180" y="144">3</text><text x="240" y="144">4</text><text x="300" y="144">5</text><text x="360" y="144">6</text><text x="420" y="144">7</text></g></svg>`),
-M("1.4 แผนภาพต้น-ใบ","ลำต้น ใบ และแบบสองฝั่ง",G1,`<h3>1.4 แผนภาพต้น-ใบ (Stem-and-Leaf Plot)</h3><p>แยกเลขออกเป็น <b>ลำต้น (หลักสิบขึ้นไป)</b> กับ <b>ใบ (หลักสุดท้าย)</b> เพื่อเก็บข้อมูลดิบไว้ครบพร้อมดูการกระจาย</p><div class="fm ex"><b>แบบทางเดียว:</b> คะแนน 52, 58, 61, 64, 70, 75<br>5 | 2, 8<br>6 | 1, 4<br>7 | 0, 5</div><div class="fm ex"><b>แบบสองฝั่ง (เปรียบเทียบ 2 กลุ่ม):</b><br>ห้อง A (ซ้าย) | ลำต้น | ห้อง B (ขวา)<br>9, 5 | 6 | 1, 4, 8<br>4, 2 | 7 | 0, 3, 6</div>
-<svg viewBox="0 0 420 180" role="img" aria-label="แผนภาพต้น-ใบสองฝั่ง"><g text-anchor="middle"><text x="110" y="35">ห้อง A (ใบ)</text><text x="210" y="35">ลำต้น (หลักสิบ)</text><text x="320" y="35">ห้อง B (ใบ)</text><text x="210" y="82" font-size="16">6</text><text x="210" y="112">7</text><text class="y" x="210" y="160">อ่านจากลำต้นออกไปหาใบ เช่น 6|5 = 65</text></g><g text-anchor="end"><text x="165" y="82">9 5</text><text x="165" y="112">4 2</text></g><text x="255" y="82">1 4 8</text><text x="255" y="112">0 3 6</text><path d="M40 46H380M180 46V125M240 46V125" stroke="currentColor"/></svg>`),
-M("★ 1.5 แผนภาพกล่อง","Min Q1 Q2 Q3 Max IQR ขอบเขตค่าผิดปกติ",G1,`<h3>★ 1.5 แผนภาพกล่อง (Box Plot)</h3><p>แผนภาพสรุปการกระจายด้วยค่าสำคัญ 5 ค่า (<b>ค่าต่ำสุด Min, Q<sub>1</sub>, Q<sub>2</sub>, Q<sub>3</sub>, ค่าสูงสุด Max</b>) พร้อมตรวจจับค่าผิดปกติ</p><p><b>ควอไทล์ (Q<sub>1</sub>, Q<sub>2</sub>, Q<sub>3</sub>):</b> จุดแบ่งข้อมูลที่เรียงจากน้อยไปมากออกเป็น 4 ส่วนเท่า ๆ กัน</p><div class="fm">ตำแหน่ง: Q<sub>k</sub> = k(n + 1) ÷ 4 (เมื่อ k = 1, 2, 3 และ Q<sub>2</sub> คือมัธยฐาน)<br>IQR = Q<sub>3</sub> − Q<sub>1</sub><br>ขอบล่าง (Lower Fence) = Q<sub>1</sub> − 1.5(IQR)<br>ขอบบน (Upper Fence) = Q<sub>3</sub> + 1.5(IQR)</div><div class="fm ex">ตัวอย่าง: 2, 4, 5, 7, 8, 10, 12, 14, 25 (n = 9)<br>Q<sub>1</sub> (ตำแหน่ง 2.5) ≈ 4.5, Q<sub>2</sub> = 8, Q<sub>3</sub> (ตำแหน่ง 7.5) ≈ 13, IQR = 8.5<br>ขอบล่าง = 4.5 − 12.75 = −8.25, ขอบบน = 13 + 12.75 = 25.75<br>→ ไม่มีค่าหลุดกรอบ (หนวดลากถึง 2 กับ 25)</div>
-<svg viewBox="0 0 500 195" role="img" aria-label="แผนภาพกล่อง"><rect x="98" y="75" width="127" height="40" fill="#8b5cf6" fill-opacity=".4" stroke="currentColor"/><path d="M60 95H98M225 95H405M60 85V105M405 85V105" stroke="currentColor"/><path d="M150 75V115" stroke="#e0a100" stroke-width="3"/><path d="M98 72V64H225V72M161 64V58" stroke="#e0a100" fill="none"/><path d="M60 64V85M405 64V85M98 115V162M150 115V162M225 115V162" stroke="currentColor" stroke-dasharray="3" opacity=".6"/><path d="M30 140H480M30 140v5M105 140v5M180 140v5M255 140v5M330 140v5M405 140v5M480 140v5" stroke="currentColor"/>
-<g text-anchor="middle"><text class="y" x="161" y="50">ช่วงกล่อง (IQR = Q3 − Q1)</text><text x="60" y="42">ค่าต่ำสุด</text><text x="60" y="56">(2)</text><text x="405" y="42">ค่าสูงสุด</text><text x="405" y="56">(25)</text><text x="30" y="158">0</text><text x="105" y="158">5</text><text x="180" y="158">10</text><text x="255" y="158">15</text><text x="330" y="158">20</text><text x="405" y="158">25</text><text x="480" y="158">30</text><text x="98" y="174">Q1</text><text x="98" y="188">(4.5)</text><text x="150" y="174">Q2 มัธยฐาน</text><text x="150" y="188">(8)</text><text x="225" y="174">Q3</text><text x="225" y="188">(13)</text></g></svg>`),
-M("1.6 แผนภาพกระจาย","ความสัมพันธ์ของสองตัวแปร",G1,`<h3>1.6 แผนภาพกระจาย (Scatter Plot)</h3><p>กราฟจุดบนระนาบ (x, y) ใช้ดูความสัมพันธ์และแนวโน้มระหว่าง 2 ตัวแปร (เชิงบวก, เชิงลบ, หรือไม่สัมพันธ์กัน)</p><div class="fm"><b>เทียบกับแผนภาพจุด:</b> แผนภาพจุดใช้ 1 แกนดู “ความถี่ของตัวแปรเดียว” ส่วนแผนภาพกระจายใช้ 2 แกนดู “ความสัมพันธ์ของสองตัวแปร”</div><div class="fm ex">ตัวอย่าง: เวลาทบทวน (ชม.) กับคะแนนสอบ: (1, 60), (2, 68), (3, 75), (4, 84), (5, 91) → แนวโน้มพุ่งขึ้น (ความสัมพันธ์เชิงบวก)</div>
-<svg viewBox="0 0 420 285" role="img" aria-label="แผนภาพกระจาย"><path d="M60 40V230H400" stroke="currentColor" fill="none"/><path d="M90 207L360 69" stroke="#e0a100" stroke-dasharray="6" stroke-width="2"/><g fill="#8b5cf6"><circle cx="115" cy="194" r="6"/><circle cx="170" cy="165" r="6"/><circle cx="225" cy="140" r="6"/><circle cx="280" cy="108" r="6"/><circle cx="335" cy="82" r="6"/></g><g text-anchor="middle"><text x="115" y="246">1</text><text x="170" y="246">2</text><text x="225" y="246">3</text><text x="280" y="246">4</text><text x="335" y="246">5</text><text x="230" y="270">เวลาทบทวน (ชั่วโมง)</text><text class="y" x="140" y="62">ความสัมพันธ์เชิงบวก ↗</text></g><g text-anchor="end"><text x="52" y="198">60</text><text x="52" y="162">70</text><text x="52" y="126">80</text><text x="52" y="90">90</text></g><text transform="rotate(-90 16 135)" x="16" y="135" text-anchor="middle">คะแนนสอบ</text></svg>`),
-M("★ 2.1 ค่าเฉลี่ยเลขคณิต","สูตร μ และ x̄ สัญลักษณ์สำคัญ",G2,`<h3>★ 2.1 ค่าเฉลี่ยเลขคณิต (Arithmetic Mean)</h3><p>ผลรวมของข้อมูลทั้งหมดหารด้วยจำนวนข้อมูล</p><div class="fm">สูตรประชากร: μ = Σx<sub>i</sub> ÷ N (i = 1 ถึง N)<br>สูตรตัวอย่าง: x̄ = Σx<sub>i</sub> ÷ n (i = 1 ถึง n)</div><div class="fm ex">ตัวอย่าง: จำนวนรอบที่ซ้อม 4 วัน: 3, 5, 6, 6 → μ = (3+5+6+6) ÷ 4 = 5</div><h3>สัญลักษณ์สำคัญ</h3><ul><li>μ (มิว) = ค่าเฉลี่ยของประชากร</li><li>σ (ซิกมาตัวเล็ก) = ส่วนเบี่ยงเบนมาตรฐานของประชากร <i>(Σ ซิกมาตัวใหญ่ ใช้แทนผลรวม)</i></li><li>x̄ (เอ็กซ์บาร์) = ค่าเฉลี่ยของตัวอย่าง</li></ul>`),
-M("★ 2.2 ค่าเฉลี่ยถ่วงน้ำหนัก","แยก x กับ w ให้ถูก",G2,`<h3>★ 2.2 ค่าเฉลี่ยถ่วงน้ำหนัก (Weighted Mean)</h3><p>ค่าเฉลี่ยที่ให้ความสำคัญแต่ละรายการไม่เท่ากัน</p><div class="fm">x̄<sub>w</sub> = Σ(w<sub>i</sub>x<sub>i</sub>) ÷ Σw<sub>i</sub></div><p><b>วิธีดูว่าอันไหนเป็น w อันไหนเป็น x:</b> สิ่งที่โจทย์ถามหาหรืออยากเฉลี่ยคือ <b>x</b> ส่วนตัวคูณบอกความสำคัญ/หน่วยกิต/จำนวนครั้งคือ <b>w</b></p><div class="fm ex">ตัวอย่าง: เกรด (x) 4.0 (หน่วยกิต w = 3) และ 3.0 (หน่วยกิต w = 2)<br>(4.0×3 + 3.0×2) ÷ (3+2) = 18 ÷ 5 = 3.60</div>`),
-M("2.3 มัธยฐาน","ค่าตรงกลางหลังเรียงข้อมูล",G2,`<h3>2.3 มัธยฐาน (Median)</h3><p>ค่าที่อยู่ตรงกลางหลังเรียงข้อมูลจากน้อยไปมากแล้ว (ตัวย่อ: Med หรือ Md)</p><ul><li>จำนวนข้อมูลเป็นเลขคี่: หยิบตัวกลางตรง ๆ</li><li>จำนวนข้อมูลเป็นเลขคู่: เอา 2 ตัวกลางบวกกันแล้วหาร 2</li></ul><div class="fm ex">ตัวอย่าง: เรียงแล้ว 12, 15, 18, 22 → Med = (15 + 18) ÷ 2 = 16.5</div>`),
-M("2.4 ฐานนิยม","ค่าที่ซ้ำมากที่สุด",G2,`<h3>2.4 ฐานนิยม (Mode)</h3><p>ค่าที่มีความถี่สูงสุดหรือซ้ำมากที่สุด (ตัวย่อ: Mode หรือ Mo)</p><div class="fm ex"><b>ตัวอย่าง (ดึงจากแผนภาพต้น-ใบ):</b><br>5 | 2, 8 &nbsp;/&nbsp; 6 | 1, 4 &nbsp;/&nbsp; 7 | 0, 5 → ทุกค่าซ้ำ 1 ครั้งเท่ากัน ตอบ <b>“ไม่มีฐานนิยม”</b><br>แต่ถ้าเปลี่ยนแถว 6 เป็น 6 | 1, 4, 4, 9 → ฐานนิยมคือ <b>64</b></div>`)
-]},
-{id:"sci",n:"วิทยาศาสตร์",ic:"🔬",d:"ฟิสิกส์ เคมี ชีววิทยา",t:[
- ["ฟิสิกส์","แรง พลังงาน และการเคลื่อนที่","ฟิสิกส์อธิบายปรากฏการณ์ธรรมชาติด้วยกฎและสมการที่ตรวจสอบได้",["กฎของนิวตัน: F = ma","พลังงานไม่สูญหาย เพียงเปลี่ยนรูป","คลื่น แสง เสียง และไฟฟ้า"]],
- ["เคมี","สสาร ธาตุ และปฏิกิริยา","เคมีศึกษาองค์ประกอบและการเปลี่ยนแปลงของสสารตั้งแต่อะตอมจนถึงสารประกอบ",["ตารางธาตุจัดตามเลขอะตอม","พันธะไอออนิกและโคเวเลนต์","กรด เบส และค่า pH"]],
- ["ชีววิทยา","สิ่งมีชีวิตและระบบนิเวศ","ชีววิทยาอธิบายโครงสร้างและหน้าที่ของสิ่งมีชีวิต ตั้งแต่เซลล์จนถึงระบบนิเวศ",["เซลล์เป็นหน่วยพื้นฐานของสิ่งมีชีวิต","พันธุกรรมและ DNA","ห่วงโซ่อาหารและการสังเคราะห์ด้วยแสง"]]]},
-{id:"eng",n:"ภาษาอังกฤษ",ic:"🔤",d:"Grammar, Vocabulary, Reading",t:[
- ["Grammar","ไวยากรณ์ที่ใช้บ่อย","การใช้ tense ให้ถูกต้องคือหัวใจของประโยคภาษาอังกฤษ ควรเข้าใจโครงสร้างและเวลาที่ใช้",["Present Simple: I study every day.","Past Simple: I studied yesterday.","Present Perfect: I have studied for 2 hours."]],
- ["Vocabulary","คำศัพท์และสำนวน","จำศัพท์ให้ได้ผลต้องเรียนเป็นกลุ่มและใช้ในประโยคจริง ไม่ท่องคำเดี่ยว ๆ",["Prefix และ suffix เช่น un-, re-, -tion","Phrasal verbs เช่น give up, look for","Collocations เช่น make a decision"]],
- ["Reading & Writing","อ่านจับใจความและเขียน","ฝึกหา main idea และ supporting details จากบทความ แล้วเขียนตอบเป็นย่อหน้าที่มีโครงสร้างชัดเจน",["Topic sentence + supporting sentences","Linking words: however, therefore, because","Email และ paragraph writing"]]]},
-{id:"soc",n:"สังคมศึกษา",ic:"🌏",d:"ประวัติศาสตร์ ภูมิศาสตร์ พลเมือง",t:[
- ["ประวัติศาสตร์","อดีตที่อธิบายปัจจุบัน","เรียนรู้เหตุการณ์สำคัญและหลักฐานทางประวัติศาสตร์ เพื่อเข้าใจการเปลี่ยนแปลงของสังคม",["สุโขทัย อยุธยา ธนบุรี รัตนโกสินทร์","หลักฐานชั้นต้นและชั้นรอง","ประวัติศาสตร์สากลที่ส่งผลต่อไทย"]],
- ["ภูมิศาสตร์","โลก แผนที่ และสิ่งแวดล้อม","ภูมิศาสตร์เชื่อมโยงที่ตั้ง ลักษณะทางกายภาพ กับวิถีชีวิตของมนุษย์",["พิกัดละติจูดและลองจิจูด","ภูมิภาคของไทย 6 ภาค","การเปลี่ยนแปลงสภาพภูมิอากาศ"]],
- ["หน้าที่พลเมืองและเศรษฐศาสตร์","สิทธิ หน้าที่ และการเงิน","พลเมืองที่ดีต้องรู้สิทธิหน้าที่ และเข้าใจพื้นฐานของเศรษฐกิจในชีวิตประจำวัน",["รัฐธรรมนูญและการปกครองระบอบประชาธิปไตย","อุปสงค์ อุปทาน และราคา","การออม การลงทุน และเศรษฐกิจพอเพียง"]]]}
+const X0="กลางภาค 2/2569 · โพยกันพลาด",X1="กลางภาค 2/2569 · หน่วยที่ 1 กำเนิดและวิวัฒนาการของเอกภพ และกาแล็กซี",X2="กลางภาค 2/2569 · หน่วยที่ 2 ดาวฤกษ์ สมบัติ และวิวัฒนาการ",X3="กลางภาค 2/2569 · หน่วยที่ 3 ระบบสุริยะและเขตเอื้อชีวิต",X4="กลางภาค 2/2569 · หน่วยที่ 4 ดวงอาทิตย์ ลมสุริยะ และพายุสุริยะ",X5="กลางภาค 2/2569 · หน่วยที่ 5 เทคโนโลยีอวกาศ";
+const GAL=`<svg viewBox="0 0 520 200" role="img"><ellipse cx="260" cy="110" rx="210" ry="48" fill="none" stroke="currentColor"/><ellipse cx="260" cy="110" rx="48" ry="26" fill="#e0a100" opacity=".45"/><path d="M260 110H364" stroke="currentColor" stroke-dasharray="4"/><circle cx="364" cy="110" r="6" fill="#e0a100"/><path d="M364 104V62" stroke="currentColor" opacity=".5"/><g text-anchor="middle"><text x="260" y="114">ใจกลาง</text><text class="y" x="364" y="46">ระบบสุริยะ (แขนนายพราน)</text><text x="364" y="60">ห่าง ~26,000 ปีแสง</text><text x="260" y="184">ทางช้างเผือก: กาแล็กซีกังหันแบบมีคาน (มองจากด้านข้าง)</text></g></svg>`;
+const DBS=[["ซิริอัส",-1.46,1.42],["เวกา",.03,.58],["คาโนปัส",-.74,-5.6]];
+const DB=`<svg viewBox="0 0 520 200" role="img">${DBS.map(([n,m,M],i)=>{const y=40+i*40,a=50+(m+7)*40,b=50+(M+7)*40;return `<path d="M${a} ${y}H${b}" stroke="currentColor" opacity=".5"/><circle cx="${a}" cy="${y}" r="6" fill="#8b5cf6"/><circle cx="${b}" cy="${y}" r="6" fill="#e0a100"/><text x="470" y="${y+4}" text-anchor="end">${n}</text>`}).join("")}<path d="M50 150H450" stroke="currentColor"/><g text-anchor="middle">${[-6,-4,-2,0,2].map(v=>`<text x="${50+(v+7)*40}" y="168">${v}</text>`).join("")}<text x="250" y="190">โชติมาตร (น้อย/ติดลบ = สว่างมาก)</text></g><text x="50" y="16">● m (ปรากฏ)</text><text class="y" x="150" y="16">● M (สัมบูรณ์ ที่ 10 pc)</text></svg>`;
+const NEWSCI=[
+M("การ์ดโพยฉบับย่อ (ชุดกลางภาค)","บิกแบง โชติมาตร สเปกตรัม ดวงอาทิตย์ เทคโนโลยี",X0,`<h3>การ์ดโพยฉบับย่อ (Quick Cheat Sheet)</h3>
+<div class="fm"><b>1. บิกแบง:</b> ขยายตัวแล้วเย็นลง | ~3 นาที นิวเคลียส H, He | ~380,000 ปี อะตอม (Recombination)<br>หลักฐาน: Redshift (ฮับเบิล) + CMB (~2.73 K) | สัดส่วนมวล: H ~75%, He ~25%</div>
+<div class="fm ex"><b>2. โชติมาตร (m vs M):</b> ค่าน้อย/ติดลบ = สว่างมาก, ค่ามาก = สลัว<br>m = มองจากโลก | M = ที่ระยะมาตรฐาน 10 พาร์เซก (pc)</div>
+<div class="fm"><b>3. ชนิดสเปกตรัม (ร้อน → เย็น):</b> O (>30,000 K น้ำเงิน) → B → A → F → G (ดวงอาทิตย์ 5,200–6,000 K เหลือง) → K → M (<3,700 K แดง)</div>
+<div class="fm"><b>4. ดวงอาทิตย์ & พายุสุริยะ:</b> โฟโตสเฟียร์ (ผิวที่เห็นทั่วไป/จุดมืด) | โครโมสเฟียร์ | คอโรนา (สุริยุปราคาเต็มดวง) | ลมสุริยะ vs CME/Solar Flare → แสงเหนือ-ใต้, รบกวน GPS, สื่อสาร, โครงข่ายไฟฟ้า</div>
+<div class="fm"><b>5. เทคโนโลยีอวกาศ:</b> หักเหแสง (เลนส์นูน) | สะท้อนแสง (กระจกเว้า เช่น 2.4 ม. ดอยอินทนนท์) | LH2 + LOX | SRB + ถังเชื้อเพลิงภายนอก + Orbiter<br>LEO (160–2,000 กม., THEOS/THEOS-2/ISS) | MEO (2,000–35,786 กม., GPS) | GEO (~35,786 กม., ไทยคม)</div>`),
+M("ทฤษฎีบิกแบงและลำดับวิวัฒนาการ","6 ขั้น หลักฐาน และองค์ประกอบ",X1,`<h3>ทฤษฎีบิกแบงและลำดับวิวัฒนาการของเอกภพ</h3><ul><li><b>1. ยุคอนุภาคมูลฐานและพลังงาน:</b> ควาร์ก อิเล็กตรอน นิวทริโน ปฏิอนุภาค</li><li><b>2. การประลัย (Annihilation):</b> กลายเป็นโฟตอน เหลือสสารส่วนเกินเล็กน้อย</li><li><b>3.</b> การเกิดโปรตอนและนิวตรอน</li><li><b>4. การสังเคราะห์นิวเคลียสยุคแรก:</b> ~3 นาที → นิวเคลียส H, He</li><li><b>5. การเกิดอะตอม (Recombination):</b> ~380,000 ปี → แสงเดินทางอิสระ</li><li><b>6.</b> การก่อตัวของเนบิวลาและกาแล็กซี (หลายร้อยล้านปีต่อมา)</li></ul>
+${FL([["@ไทม์ไลน์วิวัฒนาการเอกภพ","1 ยุคอนุภาค|มูลฐาน","2 การประลัย|(Annihilation)","3 เกิดโปรตอน|และนิวตรอน"],["4 นิวเคลียสยุคแรก|(~3 นาที)","5 เกิดอะตอม|(~380,000 ปี)","6 เนบิวลา|และกาแล็กซี"]])}
+<div class="fm"><b>หลักฐานและองค์ประกอบ:</b> การขยายตัวของเอกภพ (Redshift / ฮับเบิล), CMB (~2.73 K), มวล H ~75% และ He ~25%</div>
+${DT("★ จุดระวังกันหลงในห้องสอบ",`<div class="fm ex">อุณหภูมิเอกภพลดลงตามการขยายตัว (ไม่ได้คงที่หรือเพิ่ม) และกาแล็กซีไม่ได้เกิดพร้อมบิกแบง</div>`)}`),
+M("กาแล็กซีและทางช้างเผือก","4 รูปแบบ แขนนายพราน",X1,`<h3>กาแล็กซีและทางช้างเผือก</h3>${TB(["แบบ","ลักษณะ"],[["วงรี (Elliptical)","รูปวงรี"],["กังหัน (Spiral)","มีแขนก้นหอย"],["กังหันแบบมีคาน (Barred Spiral)","ทางช้างเผือกเป็นแบบนี้"],["รูปร่างไม่แน่นอน (Irregular)","ไม่มีรูปทรงชัดเจน"]])}<p>ระบบสุริยะอยู่ในบริเวณ <b>แขนนายพราน (Orion Arm)</b> ห่างจากใจกลางประมาณ 26,000 ปีแสง</p>${GAL}`),
+M("วิวัฒนาการของดาวฤกษ์","3 เส้นทางตามมวล",X2,`<h3>กำเนิดและวิวัฒนาการของดาวฤกษ์</h3><p>เนบิวลา → ดาวฤกษ์ก่อนเกิด (Protostar) → ฟิวชัน H เป็น He</p><ul><li><b>มวลน้อย–ปานกลาง</b> (เช่น ดวงอาทิตย์): อายุนับหมื่นล้านปี → ดาวยักษ์แดง → เนบิวลาดาวเคราะห์ → ดาวแคระขาว</li><li><b>มวลมาก (≥ 8 เท่าของดวงอาทิตย์):</b> อายุสั้นไม่กี่ล้านปี → ดาวยักษ์ใหญ่แดง → ซูเปอร์โนวา → ดาวนิวตรอน หรือ หลุมดำ</li><li><b>มวลต่ำมาก (< 0.08 เท่าของดวงอาทิตย์):</b> ดาวแคระน้ำตาล (Brown Dwarf)</li></ul>
+${FL([["@มวลน้อย–ปานกลาง","เนบิวลา|+ดาวก่อนเกิด","ฟิวชัน H|เป็น He","ดาวยักษ์แดง","เนบิวลา|ดาวเคราะห์","ดาวแคระขาว"],["@มวลมาก (≥ 8 เท่า)","เนบิวลา|+ดาวก่อนเกิด","ฟิวชัน H|เป็น He","ดาวยักษ์ใหญ่|แดง","ซูเปอร์โนวา","นิวตรอน|/ หลุมดำ"],["@มวลต่ำมาก (< 0.08 เท่า)","เนบิวลา","ดาวก่อนเกิด","ดาวแคระน้ำตาล"]])}`),
+M("โชติมาตร m vs M และสเปกตรัม","เทียบความสว่างจริงดู M",X2,`<h3>โชติมาตรปรากฏ (m) vs สัมบูรณ์ (M)</h3><ul><li><b>m:</b> ความสว่างที่มองเห็นจากโลก</li><li><b>M:</b> ความสว่างที่ระยะมาตรฐาน 10 พาร์เซก (pc)</li></ul><div class="fm ex">ค่าน้อย/ติดลบ = สว่างมาก, ค่ามาก = สลัว</div>${DB}
+<h3>ชนิดสเปกตรัม</h3>${TB(["ชนิด","สี","อุณหภูมิ (K)","ตัวอย่าง"],[["O","น้ำเงิน",">30,000","มินตากะ"],["B","น้ำเงินแกมขาว","10,000–30,000","ไรเจล, รวงข้าว"],["A","ขาว","7,500–10,000","ซิริอัส, เวกา"],["F","ขาวแกมเหลือง","6,000–7,500","คาโนปัส"],["G","เหลือง","5,200–6,000","ดวงอาทิตย์, คาเพลลา"],["K","ส้ม","3,700–5,200","พอลลักซ์"],["M","แดง","<3,700","เบเทลจุส"]])}<p>ช่วงอุณหภูมิ B, A, F, K เป็นค่าโดยประมาณ ต่างตำราอาจต่างเล็กน้อย กราฟ m–M ใช้ค่าประมาณของ 3 ดาวเท่านั้น</p>
+${DT("★ จุดระวังกันหลงในห้องสอบ",`<div class="fm ex">เทียบความสว่างจริงให้ดู M (ที่ 10 pc) ไม่ใช่ m</div>`)}`),
+M("กำเนิดระบบสุริยะและการจำแนกดาวเคราะห์","เนบิวลาสุริยะ 99.8%",X3,`<h3>กำเนิดระบบสุริยะ</h3><p>เนบิวลาสุริยะ (~4,600 ล้านปีก่อน) มวล ~99.8% รวมเป็นดวงอาทิตย์ เหลือ ~0.2% เป็นจานกำเนิดดาวเคราะห์</p>${TB(["กลุ่ม","ดาว","องค์ประกอบ"],[["ดาวเคราะห์หิน","พุธ ศุกร์ โลก อังคาร","หินและโลหะ"],["แก๊สยักษ์","พฤหัสบดี เสาร์","H, He"],["น้ำแข็งยักษ์","ยูเรนัส เนปจูน","H₂O, NH₃, CH₄"]])}
+${DT("★ จุดระวังกันหลงในห้องสอบ",`<div class="fm ex">มวลส่วนใหญ่ของเนบิวลาสุริยะรวมเป็นดวงอาทิตย์ (ไม่ใช่จานดาวเคราะห์)</div>`)}`),
+M("วัตถุขนาดเล็กและเขตเอื้อชีวิต","ไคเปอร์ ออร์ต Goldilocks Zone",X3,`<h3>วัตถุขนาดเล็ก</h3><ul><li><b>แถบดาวเคราะห์น้อย:</b> ระหว่างอังคาร–พฤหัสบดี</li><li><b>แถบไคเปอร์:</b> เลยเนปจูน เช่น พลูโต</li><li><b>เมฆออร์ต:</b> แหล่งดาวหางคาบยาว</li><li>ดาวหาง vs ดาวตก vs อุกกาบาต: ดาวหางเป็นน้ำแข็งและฝุ่น, ดาวตกคือแสงวาบเมื่อสะเก็ดดาวเสียดสีบรรยากาศ, อุกกาบาตคือที่ตกถึงพื้น</li></ul>
+<h3>เขตเอื้อชีวิต (Habitable / Goldilocks Zone)</h3><p>น้ำของเหลว + บรรยากาศ/เรือนกระจกพอเหมาะ + สนามแม่เหล็ก + ขนาด/แรงโน้มถ่วงและวงโคจรเสถียร</p>${SOL}`),
+M("โครงสร้างดวงอาทิตย์","ภายใน 3 เขต บรรยากาศ 3 ชั้น",X4,`<h3>โครงสร้างของดวงอาทิตย์</h3><ul><li><b>แก่น:</b> เทอร์มอนิวเคลียร์ฟิวชัน</li><li><b>เขตการแผ่รังสี:</b> พลังงานเดินทางด้วยโฟตอน</li><li><b>เขตการพาความร้อน:</b> พลาสมา</li><li><b>โฟโตสเฟียร์:</b> ผิวที่เห็นทั่วไป + จุดมืดดวงอาทิตย์</li><li><b>โครโมสเฟียร์:</b> ขอบสีแดงอมชมพู/พวยแก๊ส</li><li><b>คอโรนา:</b> แสงสีขาวนวลตอนสุริยุปราคาเต็มดวง</li></ul>${SUN()}
+${DT("★ จุดระวังกันหลงในห้องสอบ",`<div class="fm ex">จุดมืดดวงอาทิตย์มืดเพราะ “อุณหภูมิต่ำกว่าบริเวณรอบข้าง”</div>`)}`),
+M("ลมสุริยะ พายุสุริยะ และผลกระทบ","Flare CME แสงเหนือ-ใต้",X4,`<h3>ลมสุริยะ vs พายุสุริยะ</h3><ul><li><b>ลมสุริยะ:</b> อนุภาคไหลออกจากคอโรนาอย่างต่อเนื่อง</li><li><b>พายุสุริยะ:</b> Solar Flare + CME (การปล่อยมวลคอโรนา)</li></ul><h3>ผลกระทบต่อโลกและไทย</h3><ul><li>แสงเหนือ-แสงใต้ (Aurora)</li><li>รบกวน GPS และสื่อสารความถี่สูง/การบิน</li><li>ระบบโครงข่ายไฟฟ้า</li><li>รังสีบริเวณขั้วโลก</li></ul>
+${FL([["@พายุสุริยะ (Solar Flare + CME) ส่งผลต่อโลก","~แสงเหนือ-ใต้|(Aurora)","รบกวน GPS","สื่อสารความถี่สูง|และการบิน"],["~ระบบโครงข่ายไฟฟ้า","รังสีบริเวณขั้วโลก"]])}`),
+M("กล้องโทรทรรศน์","หักเหแสง สะท้อนแสง วิทยุ อวกาศ",X5,`<h3>กล้องโทรทรรศน์</h3><ul><li><b>หักเหแสง:</b> เลนส์นูน</li><li><b>สะท้อนแสง:</b> กระจกเว้า เช่น กล้อง 2.4 ม. ที่ดอยอินทนนท์</li><li><b>วิทยุและอวกาศ:</b> ฮับเบิล, เจมส์ เวบบ์</li></ul>${TEL}`),
+M("จรวดและระบบขนส่งอวกาศ","กฎข้อ 3 นิวตัน LH2 + LOX",X5,`<h3>จรวดและระบบขนส่งอวกาศ</h3><ul><li><b>หลักการ:</b> กฎข้อที่ 3 ของนิวตัน (แรงกิริยา = แรงปฏิกิริยา)</li><li><b>เชื้อเพลิงเหลว:</b> LH2 + LOX</li><li><b>Space Shuttle:</b> SRB 2 ท่อน + ถังเชื้อเพลิงภายนอก + Orbiter</li></ul>${FL([["@ส่วนประกอบ Space Shuttle","SRB|2 ท่อน","ถังเชื้อเพลิง|ภายนอก","Orbiter"]])}`),
+M("วงโคจรดาวเทียมและ ISS","LEO MEO GEO ผลต่อร่างกาย",X5,`<h3>วงโคจรดาวเทียม</h3>${TB(["วงโคจร","ความสูง","ตัวอย่าง"],[["LEO","160–2,000 กม.","ISS, THEOS, THEOS-2"],["MEO","2,000–35,786 กม.","GPS"],["GEO","~35,786 กม.","ไทยคม, อุตุนิยมวิทยา"]])}${ORB}
+<h3>ISS และผลต่อร่างกาย</h3><p>เป็นห้องปฏิบัติการสภาวะแรงโน้มถ่วงต่ำ (Microgravity) ผลต่อร่างกาย: กล้ามเนื้อลีบ, มวลกระดูก/แคลเซียมลด, หัวใจปรับขนาด/ของเหลวขึ้นบน/เวียนศีรษะช่วงแรก</p>
+${DT("★ จุดระวังกันหลงในห้องสอบ",`<div class="fm ex">แยก LEO / MEO / GEO ให้ชัด และจำไว้ว่า ISS ไม่ทำให้เกิดปลายประสาทอักเสบ</div>`)}`)
 ];
+S.find(s=>s.id==="sci").t.push(...NEWSCI);
+const NEWQ2={
+"sci-10":["สัดส่วนมวลของ He ในเอกภพยุคแรกประมาณกี่เปอร์เซ็นต์?","25",["ดูโพยข้อ 1","H มีประมาณ 75% และสองธาตุรวมกันเกือบทั้งหมด","ลองเอา 100 ลบ 75"]],
+"sci-11":["นิวเคลียสของ H และ He เกิดขึ้นประมาณกี่นาทีหลังบิกแบง?","3",["ดูขั้นที่ 4 ของลำดับวิวัฒนาการ","ตอบเป็นเลขอย่างเดียว","มากกว่า 2 น้อยกว่า 4"]],
+"sci-12":["ระบบสุริยะอยู่ในแขนใดของทางช้างเผือก?","นายพราน|แขนนายพราน",["ดูย่อหน้าใต้ตาราง","ชื่อเดียวกับกลุ่มดาวที่มีดาวเบเทลจุส","ขึ้นต้นด้วย “นาย”"]],
+"sci-13":["ดาวที่มีมวลต่ำกว่า 0.08 เท่าของดวงอาทิตย์ กลายเป็นดาวอะไร?","แคระน้ำตาล|ดาวแคระน้ำตาล",["ดูเส้นทางที่ 3 ของแผนภาพ","เป็นดาวแคระ แต่ไม่ใช่สีขาว","สีของมันเป็นสีเดียวกับกาแฟใส่นม"]],
+"sci-14":["โชติมาตรสัมบูรณ์ M วัดที่ระยะมาตรฐานกี่พาร์เซก?","10",["ดูนิยมของ M","ตอบเป็นตัวเลขอย่างเดียว","มากกว่า 9 น้อยกว่า 11"]],
+"sci-15":["เนบิวลาสุริยะส่วนมากรวมเป็นดวงอาทิตย์ประมาณกี่เปอร์เซ็นต์ของมวล?","99.8",["ดูย่อหน้าแรกของบท","ที่เหลือเป็นจานดาวเคราะห์ประมาณ 0.2%","100 ลบ 0.2"]],
+"sci-16":["ดาวหางคาบยาวมาจากแหล่งใด? (เมฆ…)","ออร์ต|เมฆออร์ต",["ดูรายการวัตถุขนาดเล็ก","อยู่ไกลกว่าแถบไคเปอร์","ชื่อคนเนเธอร์แลนด์ ขึ้นต้นด้วย “อ”"]],
+"sci-17":["จุดมืดดวงอาทิตย์มืดเพราะอุณหภูมิ ‘สูงกว่า’ หรือ ‘ต่ำกว่า’ บริเวณรอบข้าง?","ต่ำกว่า",["ดูหัวข้อ ★ จุดระวัง","ที่เย็นกว่า จึงส่องแสงน้อยกว่า","เลือกคำที่ตรงข้ามกับ สูงกว่า"]],
+"sci-18":["แสงเหนือ-แสงใต้ที่เกิดจากพายุสุริยะ เรียกในภาษาอังกฤษว่าอะไร?","Aurora|ออโรรา",["ดูรายการผลกระทบต่อโลก","ชื่อมาจากเทพีแห่งรุ่งอรุณของโรมัน","ขึ้นต้นด้วย A มี 6 ตัวอักษร"]],
+"sci-19":["กล้อง 2.4 ม. ที่ดอยอินทนนท์เป็นแบบหักเหแสงหรือสะท้อนแสง?","สะท้อนแสง|สะท้อน",["ดูรายการประเภทกล้อง","แบบนี้ใช้กระจกเว้า","ตอบ หักเหแสง หรือ สะท้อนแสง"]],
+"sci-20":["เชื้อเพลิงเหลวของจรวดคือ LH2 คู่กับอะไร? (ตัวย่อ)","LOX",["ดูรายการเชื้อเพลิง","เป็นตัวออกซิไดเซอร์","ตัวพิมพ์ใหญ่ 3 ตัว ลงท้ายด้วย X"]],
+"sci-21":["ISS อยู่ในวงโคจรระดับใด? (LEO/MEO/GEO)","LEO",["ดูตารางวงโคจร","ระดับต่ำสุดของทั้งสามแบบ","ขึ้นต้นด้วย L"]]};
+
 const $=s=>document.querySelector(s);
 const open={1:null,2:null};
 function card(s,i,r){return `<div class="sub"><button class="card" aria-expanded="false" data-i="${i}" data-r="${r}"><span class="no">0${i+1}</span><b>${s.n}</b><span class="d">${s.d}</span><span class="ar">+</span></button></div>`}
@@ -583,7 +375,7 @@ const QZ={
 "soc-0":["ราชธานีของไทยเรียงตามเวลา เริ่มต้นที่อาณาจักรใด?","สุโขทัย",["ดูลำดับในประเด็นแรก","ลำดับคือ ? → อยุธยา → ธนบุรี → รัตนโกสินทร์","คำตอบขึ้นต้นด้วย “สุ”"]],
 "soc-1":["ประเทศไทยแบ่งเป็นกี่ภาค (ตามเนื้อหา)?","6",["ดูประเด็นที่ 2 ในเนื้อหา","ตอบเป็นตัวเลขอย่างเดียว","มากกว่า 5 และน้อยกว่า 7"]],
 "soc-2":["อุปสงค์และอุปทานร่วมกันกำหนดสิ่งใดในตลาด?","ราคา",["ดูประเด็นที่ 2 ในเนื้อหา","สิ่งที่ผู้ซื้อและผู้ขายตกลงกัน","คำตอบเป็นคำ 1 พยางค์ ขึ้นต้นด้วย “ร”"]]};
-const norm=s=>String(s).replace(/[\s,]/g,"").toLowerCase();
+Object.assign(QZ,NEWQ,NEWQ2);const norm=s=>String(s).replace(/[\s,]/g,"").toLowerCase();
 function quiz(id){
  const box=$("#qz"),q=QZ[id];if(!q||!box)return;
  if(ST.qz[id]){box.innerHTML='<div class="fm ok">✓ ผ่านมินิเกมบทนี้แล้ว</div>';return}
